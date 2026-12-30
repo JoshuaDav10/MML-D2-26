@@ -1,4 +1,5 @@
 #include "common.h"
+#include "memory_map.h"
 #include "rock_neo/part_kinds.h"
 #include "rock_neo/actor_kinds.h"
 #include "rock_neo/big_actor_kinds.h"
@@ -116,7 +117,7 @@ void Stage_area_enter(void) {
     PictureScratch *scratch = (PictureScratch *)0x1F800040;
     u8 width, height, u, v;
     s32 clut;
-    s32 blocks = 0x8015C000;
+    s32 blocks = MEM_STAGE_IDX;
     s8 *area_no;
 
     width = Map_area_grids[Game_area_no].w;
@@ -4580,8 +4581,8 @@ void Small_obj2F_doors_spawn(void) {
                                     ((void (*)(void *, void *))Obj_model_set)(half, &half->stage);
                                     half->side = props[n].parts[i] & 0xF;
                                     half->group = pairNo;
-                                    pos = *(Vec16_80108B70 *)(0x8015C000 + cell * 12);
-                                    half->x = (((Vec16_80108B70 *)(0x8015C000 + cell * 12))->x + props[n].x) + Small_obj2F_offset_tbl[half->side].x;
+                                    pos = *(Vec16_80108B70 *)(MEM_STAGE_IDX + cell * 12);
+                                    half->x = (((Vec16_80108B70 *)(MEM_STAGE_IDX + cell * 12))->x + props[n].x) + Small_obj2F_offset_tbl[half->side].x;
                                     half->z = Small_obj2F_offset_tbl[half->side].z + (Stage_map_block_z_tbl[cell][0] + props[n].z);
                                     half->y = Stage_map_block_y_tbl[cell][0] + props[n].y;
                                     half->matrix[0] = 0x1000;

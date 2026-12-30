@@ -1,4 +1,6 @@
 #include "common.h"
+#include "memory_map.h"
+#include "address.h"
 #include "rock_neo/obj_work.h"
 #include "rock_neo/part_kinds.h"
 #include "auto_draft.h"
@@ -18,7 +20,7 @@ void Body_draw_all(void) {
     Object_8002DE5C *object;
 
     i = 4;
-    object = (Object_8002DE5C *)0x800C4B00;
+    ADDRESS_LUI_ORI(object, Body_draw_pool_a_end);
     do {
         object--;
         i--;
@@ -27,7 +29,7 @@ void Body_draw_all(void) {
         }
     } while (i != 0);
     i = 0x10;
-    object = (Object_8002DE5C *)0x800A4708;
+    ADDRESS_LUI_ORI(object, Body_draw_pool_b_end);
     do {
         object--;
         i--;
@@ -179,7 +181,7 @@ void Body_draw(Body_8002DEEC *body) {
         || (u16)(screen.x + 0x160) > 0x400 || (u16)(screen.y + 0x88) > 0x400) {
         return;
     }
-    *(u32 *)0x1F8000E0 = ((u8 *)0x800C0DC0)[(depth / 128) & 0x1F] << 16;
+    *(u32 *)0x1F8000E0 = LOAD_U8_LUI_ORI(Draw_depth_shade_tbl, (depth / 128) & 0x1F) << 16;
     if (depth > 0x708) {
         *(s32 *)0x1F8000E8 = body->models->far + 0x14;
     } else if (depth > 0x2BC) {
@@ -325,7 +327,7 @@ void Obj_pools_clear(s32 clearPlayers) {
     }
 
     func_800177CC(Bg_layers, Bg_layers + 0x264);
-    func_800177CC(0x8015BC00, 0x8015BFFC);
+    func_800177CC(MEM_MAP_SEEN, (MEM_STAGE_IDX - 4));
 }
 
 /* Creates the objects of a placement list: records of 0x14 bytes, ended by a state byte of -1.

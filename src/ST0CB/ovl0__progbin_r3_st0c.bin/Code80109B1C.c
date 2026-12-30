@@ -35,18 +35,6 @@ typedef struct SWEEP_WORK {
     s16 x38;                     /* 0x038 */
     s16 x3A;                     /* 0x03A */
 } SWEEP_WORK;
-s16 x;
-s16 y;
-s16 z;
-s16 unk6;
-u16     x16;
-s8      routine_0;
-s16 x0;
-s16 x4;
-s16 x6;
-s16 x8;
-s16 xC;
-s16 xE;
 void Shot_free(void);
 void Effect_free(void);
 

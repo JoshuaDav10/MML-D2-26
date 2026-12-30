@@ -1,4 +1,5 @@
 #include "common.h"
+#include "memory_map.h"
 #include "rock_neo/obj_work.h"
 #include "rock_neo/part_kinds.h"
 #include "rock_neo/player_work.h"
@@ -1087,7 +1088,7 @@ s32 Sce_stage_load(void) {
     }
     if (Game_work.stage_file != (file = **table)) {
         Game_work.stage_file = file;
-        func_800177CC(0x8015C000, 0x80161FFC);
+        func_800177CC(MEM_STAGE_IDX, (MEM_STAGE_IDX + 0x5FFC));
         Cd_read_comb(file);
         extra = (*table)[area + 1];
         Game_work.area_file = extra;

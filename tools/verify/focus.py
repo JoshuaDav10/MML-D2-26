@@ -30,6 +30,7 @@ def scripts(name):
             "rock_neo.ld",
             "config/undefined_syms_auto.us.rock_neo.txt",
             "config/undefined_funcs_auto.us.rock_neo.txt",
+            "build/rock_neo.names.ld",
         ]
     archive, part = name.split(".", 1)
     folder = f"config/overlay/splat.us.{archive}"
@@ -39,6 +40,7 @@ def scripts(name):
         f"{folder}/undefined_funcs_auto.us.{part}.txt",
         f"build/{name}.syms.ld",
         "build/generated.rock_neo.syms.txt",
+        f"build/{name}.names.ld",
     ]
 
 

@@ -73,18 +73,17 @@ define list_o_files
 endef
 
 define link
+	$(PYTHON) tools/verify/addresses.py names $(1)
 	$(LD) -o $(2).unstripped \
 		-Map $(BUILD_DIR)/$(1).map \
 		-T $(1).ld \
-		-T $(CONFIG_DIR)/undefined_syms_auto.$(VERSION).$(1).txt \
-		-T $(CONFIG_DIR)/undefined_funcs_auto.$(VERSION).$(1).txt \
+		-T $(BUILD_DIR)/$(1).names.ld \
 		--no-check-sections \
 		-nostdlib -g
 	$(LD) -o $(2) \
 		-Map $(BUILD_DIR)/$(1).map \
 		-T $(1).ld \
-		-T $(CONFIG_DIR)/undefined_syms_auto.$(VERSION).$(1).txt \
-		-T $(CONFIG_DIR)/undefined_funcs_auto.$(VERSION).$(1).txt \
+		-T $(BUILD_DIR)/$(1).names.ld \
 		--no-check-sections \
 		-nostdlib \
 		-s

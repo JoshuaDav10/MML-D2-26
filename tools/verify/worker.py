@@ -5,6 +5,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import addresses
 import stage_rodata
 
 
@@ -41,6 +42,8 @@ def main(jobs, disc=False):
     split(Path("config/splat.us.rock_neo.yaml"))
     # Unmatched functions bring their jump tables with them. The stage build does the same.
     stage_rodata.after_split(stage_rodata.MAIN)
+    # Addresses in tables get their names. The stage build does the same.
+    addresses.after_split(addresses.MAIN_CONFIG)
     with ThreadPoolExecutor(jobs) as pool:
         list(pool.map(split, sorted(Path("config/overlay").glob("*/*.yaml"))))
     print("[3/5] Blocking assembly fallbacks for functions claimed as C", flush=True)
@@ -52,8 +55,11 @@ def main(jobs, disc=False):
     run([sys.executable, "tools/generate_rock_neo_syms.py"])
     with ThreadPoolExecutor(jobs) as pool:
         list(pool.map(archive, sorted(Path("config/overlay").glob("splat.us.*"))))
+    # The main program's tables call functions of the stage programs, which are linked now.
+    run([sys.executable, "tools/verify/addresses.py", "entries"])
     if disc:
         return
+    run(["make", "CPP=cpp", "check_rock_neo_only"])
     run(["make", "CPP=cpp", "check_overlays"])
     print(
         "[5/5] Checking bytes, linked functions and progress against July", flush=True

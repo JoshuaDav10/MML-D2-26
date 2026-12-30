@@ -1,4 +1,5 @@
 #include "common.h"
+#include "memory_map.h"
 #include "rock_neo/obj_work.h"
 #include "rock_neo/part_kinds.h"
 #include "auto_draft.h"
@@ -88,7 +89,7 @@ void Obj_free_below_load_area(void) {
     object = Actor_pool; /* actors */
     flags = Actor_live_bits;
     for (i = 0; i < 0x10; i++, object += 0x3c0) {
-        if ((flags << i) < 0 && (u32)((MODEL_OBJ *)object)->model < 0x80190000) {
+        if ((flags << i) < 0 && (u32)((MODEL_OBJ *)object)->model < MEM_STAGE_EBD2) {
             Obj_riders_release(object);
             Actor_free(object);
         }
@@ -97,7 +98,7 @@ void Obj_free_below_load_area(void) {
     object = Big_actor_pool; /* big actors */
     flags = Big_actor_live_bits;
     for (i = 0; i < 4; i++, object += 0x5a4) {
-        if ((flags << i) < 0 && (u32)((MODEL_OBJ *)object)->model < 0x80190000) {
+        if ((flags << i) < 0 && (u32)((MODEL_OBJ *)object)->model < MEM_STAGE_EBD2) {
             Obj_riders_release(object);
             Big_actor_free(object);
         }
@@ -106,7 +107,7 @@ void Obj_free_below_load_area(void) {
     object = Pl_shot_pool; /* player shots */
     flags = Pl_shot_live_bits;
     for (i = 0; i < 0x10; i++, object += 0x10c) {
-        if ((flags << i) < 0 && (u32)((MODEL_OBJ *)object)->model < 0x80190000) {
+        if ((flags << i) < 0 && (u32)((MODEL_OBJ *)object)->model < MEM_STAGE_EBD2) {
             Obj_riders_release(object);
             Pl_shot_free(object);
         }
@@ -115,7 +116,7 @@ void Obj_free_below_load_area(void) {
     object = Shot_pool; /* shots */
     flags = Shot_live_bits;
     for (i = 0; i < 0x20; i++, object += 0x10c) {
-        if ((flags << i) < 0 && (u32)((MODEL_OBJ *)object)->model < 0x80190000) {
+        if ((flags << i) < 0 && (u32)((MODEL_OBJ *)object)->model < MEM_STAGE_EBD2) {
             Obj_riders_release(object);
             Shot_free(object);
         }
@@ -125,7 +126,7 @@ void Obj_free_below_load_area(void) {
     for (i = 0; i < 2; i++) {
         flags = Effect_live_bits[i];
         for (j = 0; j < 0x20; j++, slot += 0x48) {
-            if ((flags << j) < 0 && ((MODEL_OBJ *)slot)->sprite_model < 0x80190000) {
+            if ((flags << j) < 0 && ((MODEL_OBJ *)slot)->sprite_model < MEM_STAGE_EBD2) {
                 Effect_free(slot);
             }
         }
@@ -134,7 +135,7 @@ void Obj_free_below_load_area(void) {
     object = Small_obj_pool; /* small objects */
     flags = Small_obj_live_bits;
     for (i = 0; i < 0x20; i++, object += 0x50) {
-        if ((flags << i) < 0 && ((MODEL_OBJ *)object)->sprite_model < 0x80190000) {
+        if ((flags << i) < 0 && ((MODEL_OBJ *)object)->sprite_model < MEM_STAGE_EBD2) {
             Obj_riders_release(object);
             Small_obj_free(object);
         }

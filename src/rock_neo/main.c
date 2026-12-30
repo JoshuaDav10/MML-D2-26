@@ -1,4 +1,5 @@
 #include "rock_neo.h"
+#include "memory_map.h"
 #include "rock_neo/part_kinds.h"
 #include "auto_draft.h"
 
@@ -414,7 +415,7 @@ long Debug_exception_screen(void) {
         *(u32 **)0x1F80003C = Main_ot_tbl[buf];
         ClearOTagR(((DB *)Draw_buf_now)->ot, 8);
         ClearOTagR((unsigned long *)Main_ot_tbl[*(u8 *)0x1F800000], 0x1000);
-        *(s32 *)0x1F800070 = (*(u8 *)0x1F800000 << 17) + 0x801B8000;
+        *(s32 *)0x1F800070 = (*(u8 *)0x1F800000 << 17) + MEM_PRIM_BUF;
         Debug_text_draw();
         Debug_page_write = 0;
         Debug_print((Debug_exception_head_tbl[0].column << 3) | (Debug_exception_head_tbl[0].row << 12) |
@@ -508,7 +509,7 @@ void Debug_address_step(s32 *address) {
     below = 0x7FFFFFFF;
     if (start < 0) {
         if ((u32)*address > below) {
-            if ((u32)*address <= 0x801FFF80) {
+            if ((u32)*address <= MEM_MAIN_STACK_END) {
                 return;
             }
         }
@@ -577,10 +578,10 @@ void Task_init(void) {
     gp = ((THREAD_BLOCK *)ktab[4])->saved_gp;
     i = 0;
     sr = 0x40000404;
-    q = (volatile u8 *)0x801F8170;
-    stack = (u8 *)0x801FEC00;
+    q = (volatile u8 *)(MEM_TASK_SLOTS + 0x70);
+    stack = (u8 *)MEM_TASK_STACKS_END;
     off = 0xC0;
-    p = (u8 *)0x801F8100;
+    p = (u8 *)MEM_TASK_SLOTS;
     for (; i < 4; i++) {
         *(u16 *)p = 0;
         tcb = ktab[4] + off;
@@ -595,24 +596,24 @@ void Task_init(void) {
         q += 0x80;
     }
 
-    d = (u32 *)0x801F8000;
+    d = (u32 *)MEM_TASK_AREA;
     for (i = 0; i < 9; i++) {
         *d++ = Task_func_tbl[i];
     }
 
-    Task_now = (u16 *)0x801F8100;
+    Task_now = (u16 *)MEM_TASK_SLOTS;
 }
 
 void* OpenTh(s32, s32, s32);
 void StopCallback(void);
 
 #include "stage_task_slot.h"
-#define CUR_TASK (*(TaskSlot**)0x801F8300)
+#define CUR_TASK (*(TaskSlot**)MEM_TASK_NOW)
 
 /* The scheduler: runs each task slot in turn until it gives the processor back. A sleeping task
    counts down first; a task that asked to chain gets a new thread at its new routine. */
 void Task_run_all(void) {
-    Task_now = (u16*)0x801F8100;
+    Task_now = (u16*)MEM_TASK_SLOTS;
     do {
         switch (Task_now[0]) {
         case 1:
@@ -641,7 +642,7 @@ void Task_run_all(void) {
             }
             break;
         }
-    } while ((u32)++CUR_TASK <= 0x801F82FF);
+    } while ((u32)++CUR_TASK <= (MEM_TASK_SLOTS + 0x1FF));
 }
 
 /* Starts a task: opens a thread at `entry` for slot `slot` and marks it to run. */
@@ -649,7 +650,7 @@ void Task_start(s32 slot, s32 entry) {
     u16 *state;
 
     func_8007FF70();
-    state = (u16 *)(0x801F8100 + (slot << 7));
+    state = (u16 *)(MEM_TASK_SLOTS + (slot << 7));
     Task_slot_thread[slot << 5] = OpenTh((long (*)())entry, Task_slot_stack[slot << 5], Task_slot_gp[slot << 5]);
     func_8007FF80();
     *state = 2;
@@ -665,7 +666,7 @@ s32 Task_sleep(s32 frames) {
 
 /* Ends the current task: frees its slot, closes its thread and hands the processor back. */
 void Task_exit(void) {
-    TASK_SLOT_HEAD **q = (TASK_SLOT_HEAD **)0x801F8300;
+    TASK_SLOT_HEAD **q = (TASK_SLOT_HEAD **)MEM_TASK_NOW;
     (*q)->state = 0;
     func_8007FF70();
     CloseTh((*q)->thread);
@@ -692,13 +693,13 @@ void Task_chain(s32 entry) {
 /* Pauses a task: with bit 0x40 set, a new or sleeping slot no longer matches in the scheduler.
    A slot in state 0x7F has the bit already and is not affected. */
 void Task_pause_on(s32 slot) {
-    u16 *state = (u16 *)(0x801F8100 + (slot << 7));
+    u16 *state = (u16 *)(MEM_TASK_SLOTS + (slot << 7));
     *state |= 0x40;
 }
 
 /* Clears the pause bit of a task slot. */
 void Task_pause_off(s32 slot) {
-    u16 *state = (u16 *)(0x801F8100 + (slot << 7));
+    u16 *state = (u16 *)(MEM_TASK_SLOTS + (slot << 7));
     *state &= 0xFFBF;
 }
 
@@ -711,7 +712,7 @@ void Task_start_host_file(s32 slot, char *name) {
 
     file = PCopen(name, 0, 0);
     PCread(file, id, 0x10);
-    PCread(file, (u8 *)(0x801F8114 + (slot << 7)), 0x3C);
+    PCread(file, (u8 *)((MEM_TASK_SLOTS + 0x14) + (slot << 7)), 0x3C);
     PCread(file, Task_slot_load_to[slot << 5], 0x7B4);
     /* same slot as Task_slot_load_to[slot << 5]; the distinct expression keeps cc1
        from CSEing the address, so both loads stay in $at-indexed form and
@@ -738,7 +739,7 @@ void Task_chain_host_file(char *name) {
     /* the raw-constant pointer (lui/ori) must be materialized HERE, not in the
        declaration's initializer -- an initializer hoists the lui/ori pair into
        the prologue ahead of the PCopen argument setup (12 hard mismatches). */
-    current = (u8 **)0x801F8300;
+    current = (u8 **)MEM_TASK_NOW;
     PCread(file, *current + 0x14, 0x3C);
     PCread(file, ((u8 **)*current)[7], 0x7B4);
     dest = ((u8 **)*current)[7];
@@ -758,12 +759,12 @@ void Task_work_clear(void) {
     s32 i;
 
     for (i = 0; i < 8; i++) {
-        (*(u16 **)0x801F8300)[i + 0x30] = 0;
+        (*(u16 **)MEM_TASK_NOW)[i + 0x30] = 0;
     }
     for (i = 0; i < 0x10; i++) {
         /* explicit left-assoc pointer arithmetic (not [i + 0x71]) keeps
            the pointer first in the addu */
-        *(*(u8 **)0x801F8300 + i + 0x71) = 0;
+        *(*(u8 **)MEM_TASK_NOW + i + 0x71) = 0;
     }
 }
 

@@ -1,0 +1,637 @@
+# Addresses that splat leaves as plain numbers, and the names they stand for.
+#
+#   PROGRAM ADDRESS NAME [xCOUNT]
+#
+# ADDRESS is the place in the original program that holds the address. xCOUNT: the same name
+# stands in this many words in a row. tools/verify/addresses.py puts the names into the listings
+# after the split, so the linker fills in the numbers and they follow when something moves.
+#
+#   NAME+0x10          a place inside something
+#   ST05/Scene12_main  a function of a stage or weapon program, called by the main program
+#   =                  only looks like an address: splat gave it a name, and it goes back to a number
+#   %hi(..) %lo(..)    the two halves of an address in library code that was kept as numbers
+#   %top(..) %low(..)  the same for a lui/ori pair, whose upper half is not rounded
+#   %call(..)          a call in such code
+#
+# The numbers were found by linking with all relocations kept and looking at every word in the
+# range of the programs that had none. ./mml shift does the same check on every run.
+
+rock_neo 800175D8 %top(Stack_save)
+rock_neo 800175DC %low(Stack_save)
+rock_neo 800175FC %top(Stack_save)
+rock_neo 80017600 %low(Stack_save)
+rock_neo 80017618 %top(Stack_move_save)
+rock_neo 8001761C %low(Stack_move_save)
+rock_neo 80017668 %top(Stack_move_save)
+rock_neo 8001766C %low(Stack_move_save)
+rock_neo 8001773C %top(Palette_dirty)
+rock_neo 80017740 %low(Palette_dirty)
+rock_neo 80017748 %top(Palette_buf)
+rock_neo 8001774C %low(Palette_buf)
+rock_neo 80068000 %hi(game_bss_start)
+rock_neo 80068004 %lo(game_bss_start)
+rock_neo 80068008 %hi(game_bss_end)
+rock_neo 8006800C %lo(game_bss_end)
+rock_neo 80068038 %hi(D_80068000+0xAC)
+rock_neo 8006803C %lo(D_80068000+0xAC)
+rock_neo 80068050 %hi(game_bss_end)
+rock_neo 80068054 %lo(game_bss_end)
+rock_neo 80068060 %hi(D_80090E08+0x4)
+rock_neo 80068064 %lo(D_80090E08+0x4)
+rock_neo 80068078 %hi(Card_format_answer+0x8)
+rock_neo 8006807C %lo(Card_format_answer+0x8)
+rock_neo 80068080 %hi(_gp)
+rock_neo 80068084 %lo(_gp)
+rock_neo 8006808C %call(InitHeap)
+rock_neo 80068094 %hi(Card_format_answer+0x8)
+rock_neo 80068098 %lo(Card_format_answer+0x8)
+rock_neo 800680A0 %call(main)
+rock_neo 8007A774 %hi(D_80092D38)
+rock_neo 8007A77C %lo(D_80092D38)
+rock_neo 8007A84C %call(MSC02_OBJ_FC)
+rock_neo 8007A86C %call(MSC02_OBJ_FC)
+rock_neo 8007A888 %call(MSC02_OBJ_FC)
+rock_neo 8007FD70 %hi(D_80098738+0x10)
+rock_neo 8007FD74 %lo(D_80098738+0x10)
+rock_neo 8007FD78 %call(func_8007FF70)
+rock_neo 8007FD8C %hi(func_8007FD70+0x68)
+rock_neo 8007FD90 %hi(func_8007FD70+0x74)
+rock_neo 8007FD98 %lo(func_8007FD70+0x68)
+rock_neo 8007FD9C %lo(func_8007FD70+0x74)
+rock_neo 8007FDB4 %call(FlushCache)
+rock_neo 8007FDBC %call(func_8007FF80)
+rock_neo 8007FDC4 %hi(D_80098738+0x10)
+rock_neo 8007FDC8 %lo(D_80098738+0x10)
+rock_neo 80088FA8 ST00/Stage_event_check
+rock_neo 80088FAC ST01/Stage_event_check
+rock_neo 80088FB0 ST02/Stage_event_check
+rock_neo 80088FB4 ST03/Stage_event_check
+rock_neo 80088FB8 ST04/Stage_event_check
+rock_neo 80088FBC ST05/Stage_event_check
+rock_neo 80088FC0 ST06/Stage_event_check
+rock_neo 80088FC4 ST07/Stage_event_check
+rock_neo 80088FC8 ST08/Stage_event_check
+rock_neo 80088FCC ST09/Stage_event_check
+rock_neo 80088FD0 ST0A/Stage_event_check
+rock_neo 80088FD4 ST0B/Stage_event_check
+rock_neo 80088FD8 ST0C/Stage_event_check
+rock_neo 80088FDC ST0D/Stage_event_check
+rock_neo 80088FE0 ST0E/Stage_event_check
+rock_neo 80088FE4 ST0F/Stage_event_check
+rock_neo 80088FE8 ST10/Stage_event_check
+rock_neo 80088FEC ST11/Stage_event_check
+rock_neo 80088FF0 ST12/Stage_event_check
+rock_neo 80088FF4 ST13/Stage_event_check
+rock_neo 80088FF8 ST14/Stage_event_check
+rock_neo 80088FFC ST15/Stage_event_check
+rock_neo 80089000 ST16/Stage_event_check
+rock_neo 80089004 ST17/Stage_event_check
+rock_neo 80089008 ST18/Stage_event_check
+rock_neo 8008900C ST19/Stage_event_check
+rock_neo 80089010 ST1A/Stage_event_check
+rock_neo 80089014 ST1B/Stage_event_check
+rock_neo 80089018 ST1C/Stage_event_check
+rock_neo 8008901C ST1D/Stage_event_check
+rock_neo 80089020 ST1E/Stage_event_check
+rock_neo 80089028 ST00/Scene01_main
+rock_neo 8008902C ST00/Scene02_main
+rock_neo 80089030 ST00/Scene03_main
+rock_neo 80089034 ST02/Scene04_main
+rock_neo 80089038 ST05/Scene05_main
+rock_neo 8008903C ST05/Scene06_main
+rock_neo 80089040 ST05/Scene07_main
+rock_neo 80089044 ST03/Scene08_main
+rock_neo 80089048 ST04/Scene09_main
+rock_neo 8008904C ST07/Scene0A_main
+rock_neo 80089050 ST06/Scene0B_main
+rock_neo 80089054 ST05/Scene0C_main
+rock_neo 80089058 ST06/Scene0D_main
+rock_neo 8008905C ST05/Scene0E_main
+rock_neo 80089060 ST06/Scene0F_main
+rock_neo 80089064 ST06/Scene10_main
+rock_neo 80089068 ST06/Scene11_main
+rock_neo 8008906C ST06/Scene12_main
+rock_neo 80089070 ST06/Scene13_main
+rock_neo 80089074 ST0A/Scene14_main
+rock_neo 80089078 ST0A/Scene15_main
+rock_neo 8008907C ST07/Scene16_main
+rock_neo 80089080 ST09/Scene17_main
+rock_neo 80089084 ST0C/Scene18_main
+rock_neo 80089088 ST0E/Scene19_main
+rock_neo 8008908C ST06/Scene1A_main
+rock_neo 80089090 ST06/Scene1B_main
+rock_neo 80089094 ST03/Scene1C_main
+rock_neo 80089098 ST10/Scene1D_main
+rock_neo 8008909C ST0C/Scene1E_main
+rock_neo 800890A0 ST03/Scene1F_main
+rock_neo 800890A4 ST0D/Scene20_main
+rock_neo 800890A8 ST0B/Scene21_main
+rock_neo 800890AC ST0D/Scene22_main
+rock_neo 800890B0 ST0B/Scene23_main
+rock_neo 800890B4 ST07/Scene24_main
+rock_neo 800890B8 ST14/Scene25_main
+rock_neo 800890BC ST0B/Scene26_main
+rock_neo 800890C0 ST0B/Scene27_main
+rock_neo 800890C4 ST14/Scene28_main
+rock_neo 800890E8 ST16/Scene31_main
+rock_neo 800890EC ST16/Scene32_main
+rock_neo 800890F0 ST12/Scene33_main
+rock_neo 800890F4 ST17/Scene34_main
+rock_neo 800890F8 ST17/Scene35_main
+rock_neo 800890FC ST17/Scene36_main
+rock_neo 80089100 ST17/Scene37_main
+rock_neo 80089104 ST13/Scene38_main
+rock_neo 80089128 ST19/Scene41_main
+rock_neo 8008912C ST19/Scene42_main
+rock_neo 80089130 ST1A/Scene43_main
+rock_neo 80089134 ST1A/Scene44_main
+rock_neo 80089138 ST1A/Scene45_main
+rock_neo 8008913C ST1A/Scene46_main
+rock_neo 80089140 ST01/Scene47_main
+rock_neo 80089144 ST1B/Scene48_main
+rock_neo 80089148 ST1B/Scene49_main
+rock_neo 8008914C ST15/Scene4A_main
+rock_neo 80089154 ST1E/Scene4C_main
+rock_neo 80089164 ST05/Scene50_main
+rock_neo 80089168 ST08/Scene51_main
+rock_neo 8008916C ST05/Scene52_main
+rock_neo 80089170 ST0D/Scene53_main
+rock_neo 80089174 ST1B/Scene54_main
+rock_neo 80089178 ST08/Scene55_main
+rock_neo 8008917C ST1B/Scene56_main
+rock_neo 80089180 ST08/Scene57_main
+rock_neo 80089184 ST05/Scene58_main
+rock_neo 80089188 ST06/Scene59_main
+rock_neo 800891A4 ST03/Scene60_main
+rock_neo 800891A8 ST03/Scene61_main
+rock_neo 800891AC ST06/Scene62_main
+rock_neo 800891B0 ST10/Scene63_main
+rock_neo 80089628 D_800102B0+0x438
+rock_neo 8008962C D_800102B0+0x414
+rock_neo 80089630 D_800102B0+0x3F0
+rock_neo 80089634 D_800102B0+0x3CC
+rock_neo 80089638 D_800102B0+0x3A8
+rock_neo 8008963C D_800102B0+0x384
+rock_neo 80089640 D_800102B0+0x360
+rock_neo 80089644 D_800102B0+0x33C
+rock_neo 80089648 D_800102B0+0x318
+rock_neo 8008964C D_800102B0+0x2F4
+rock_neo 80089650 D_800102B0+0x2D0
+rock_neo 80089654 D_800102B0+0x2AC
+rock_neo 80089658 D_800102B0+0x288
+rock_neo 8008965C D_800102B0+0x264
+rock_neo 80089660 D_800102B0+0x240
+rock_neo 80089664 D_800102B0+0x21C
+rock_neo 80089668 D_800102B0+0x1F8
+rock_neo 8008966C D_800102B0+0x1D4
+rock_neo 80089670 D_800102B0+0x1B0
+rock_neo 80089674 D_800102B0+0x18C
+rock_neo 80089678 D_800102B0+0x168
+rock_neo 8008967C D_800102B0+0x144
+rock_neo 80089680 D_800102B0+0x120
+rock_neo 80089684 D_800102B0+0xFC
+rock_neo 80089688 D_800102B0+0xD8
+rock_neo 8008968C D_800102B0+0xB4
+rock_neo 80089690 D_800102B0+0x90
+rock_neo 80089694 D_800102B0+0x6C
+rock_neo 80089698 D_800102B0+0x48
+rock_neo 8008969C D_800102B0+0x24
+rock_neo 800896A4 D_800102B0+0x5E8
+rock_neo 800896A8 D_800102B0+0x5C4
+rock_neo 800896AC D_800102B0+0x5A0
+rock_neo 800896B0 D_800102B0+0x57C
+rock_neo 800896B4 D_800102B0+0x558
+rock_neo 800896B8 D_800102B0+0x534
+rock_neo 800896BC D_800102B0+0x510
+rock_neo 800896C0 D_800102B0+0x4EC
+rock_neo 800896C4 D_800102B0+0x4C8
+rock_neo 800896C8 D_800102B0+0x4A4
+rock_neo 800896CC D_800102B0+0x480
+rock_neo 800896D0 D_800102B0+0x45C
+rock_neo 80089714 ST00/Stage_tables_set
+rock_neo 80089718 ST01/Stage_tables_set
+rock_neo 8008971C ST02/Stage_tables_set
+rock_neo 80089720 ST03/Stage_tables_set
+rock_neo 80089724 ST04/Stage_tables_set
+rock_neo 80089728 ST05/Stage_tables_set
+rock_neo 8008972C ST06/Stage_tables_set
+rock_neo 80089730 ST07/Stage_tables_set
+rock_neo 80089734 ST08/Stage_tables_set
+rock_neo 80089738 ST09/Stage_tables_set
+rock_neo 8008973C ST0A/Stage_tables_set
+rock_neo 80089740 ST0B/Stage_tables_set
+rock_neo 80089744 ST0C/Stage_tables_set
+rock_neo 80089748 ST0D/Stage_tables_set
+rock_neo 8008974C ST0E/Stage_tables_set
+rock_neo 80089750 ST0F/Stage_tables_set
+rock_neo 80089754 ST10/Stage_tables_set
+rock_neo 80089758 ST11/Stage_tables_set
+rock_neo 8008975C ST12/Stage_tables_set
+rock_neo 80089760 ST13/Stage_tables_set
+rock_neo 80089764 ST14/Stage_tables_set
+rock_neo 80089768 ST15/Stage_tables_set
+rock_neo 8008976C ST16/Stage_tables_set
+rock_neo 80089770 ST17/Stage_tables_set
+rock_neo 80089774 ST18/Stage_tables_set
+rock_neo 80089778 ST19/Stage_tables_set
+rock_neo 8008977C ST1A/Stage_tables_set
+rock_neo 80089780 ST1B/Stage_tables_set
+rock_neo 80089784 ST1C/Stage_tables_set
+rock_neo 80089788 ST1D/Stage_tables_set
+rock_neo 8008978C ST1E/Stage_tables_set
+rock_neo 80089790 ST00/Stage_area_enter
+rock_neo 80089794 ST01/Stage_area_enter
+rock_neo 80089798 ST02/Stage_area_enter
+rock_neo 8008979C ST03/Stage_area_enter
+rock_neo 800897A0 ST04/Stage_area_enter
+rock_neo 800897A4 ST05/Stage_area_enter
+rock_neo 800897A8 ST06/Stage_area_enter
+rock_neo 800897AC ST07/Stage_area_enter
+rock_neo 800897B0 ST08/Stage_area_enter
+rock_neo 800897B4 ST09/Stage_area_enter
+rock_neo 800897B8 ST0A/Stage_area_enter
+rock_neo 800897BC ST0B/Stage_area_enter
+rock_neo 800897C0 ST0C/Stage_area_enter
+rock_neo 800897C4 ST0D/Stage_area_enter
+rock_neo 800897C8 ST0E/Stage_area_enter
+rock_neo 800897CC ST0F/Stage_area_enter
+rock_neo 800897D0 ST10/Stage_area_enter
+rock_neo 800897D4 ST11/Stage_area_enter
+rock_neo 800897D8 ST12/Stage_area_enter
+rock_neo 800897DC ST13/Stage_area_enter
+rock_neo 800897E0 ST14/Stage_area_enter
+rock_neo 800897E4 ST15/Stage_area_enter
+rock_neo 800897E8 ST16/Stage_area_enter
+rock_neo 800897EC ST17/Stage_area_enter
+rock_neo 800897F0 ST18/Stage_area_enter
+rock_neo 800897F4 ST19/Stage_area_enter
+rock_neo 800897F8 ST1A/Stage_area_enter
+rock_neo 800897FC ST1B/Stage_area_enter
+rock_neo 80089800 ST1C/Stage_area_enter
+rock_neo 80089804 ST1D/Stage_area_enter
+rock_neo 80089808 ST1E/Stage_area_enter
+rock_neo 80089890 Map_model_draw x2
+rock_neo 80089898 Map_model_sides_draw
+rock_neo 8008989C Map_model_draw
+rock_neo 800898A0 Map_model_draw_thru x2
+rock_neo 800898A8 Map_model_sides_draw_thru
+rock_neo 800898AC Map_model_draw_thru
+rock_neo 800898B0 Map_model_draw_dark x2
+rock_neo 800898B8 Map_model_sides_draw_dark
+rock_neo 800898BC Map_model_draw_dark
+rock_neo 800898C0 Map_model_draw_copy x2
+rock_neo 800898C8 Map_model_sides_draw_copy
+rock_neo 800898CC Map_model_draw_copy
+rock_neo 80089A20 Weapon0_shot_run
+rock_neo 80089A24 Weapon1_shot_run_queued
+rock_neo 80089A28 ARM02R/Weapon_shot_run_queued
+rock_neo 80089A2C ARM03R/Weapon_shot_run_queued
+rock_neo 80089A30 ARM01R/Weapon_shot_run
+rock_neo 80089A34 ARM05R/Weapon5_shot_run
+rock_neo 80089A38 ARM06R/Weapon_shot_run_queued
+rock_neo 80089A3C ARM07R/Weapon_shot_run
+rock_neo 80089A40 ARM08R/Weapon_shot_run_queued
+rock_neo 80089A44 ARM09R/Weapon9_run
+rock_neo 80089A48 ARM13R/Weapon_shot_run_queued
+rock_neo 80089A4C ARM12R/Weapon_shot_run_queued
+rock_neo 80089A50 ARM11R/Weapon_shot_run
+rock_neo 80089A54 ARM10R/Weapon_shot_run
+rock_neo 80089A58 Blast_main
+rock_neo 80089A5C Effect81_main
+rock_neo 80089A60 Effect82_main
+rock_neo 80089A64 Puff_main
+rock_neo 80089A68 Effect84_main
+rock_neo 80089A6C Effect85_main
+rock_neo 80089A70 Debris_main
+rock_neo 80089A74 Pickup_main
+rock_neo 80089A78 Effect88_main
+rock_neo 80089A7C Pl_dash_lines_main
+rock_neo 80089A80 Effect8A_main
+rock_neo 8008D16C D_8008B304+0x21
+rock_neo 8008D170 D_8008B304+0x42
+rock_neo 8008D174 D_8008B358+0xF
+rock_neo 8008D180 D_8008B4D4+0x11
+rock_neo 8008D184 D_8008B304+0x12
+rock_neo 8008D188 D_8008B304+0x33
+rock_neo 8008D190 D_8008B358+0x21
+rock_neo 8008D194 D_8008B388+0x12
+rock_neo 8008D198 D_8008B3C4+0x12
+rock_neo 8008D1AC D_800BC9F1
+rock_neo 8008D1B8 D_800BCA4D
+rock_neo 8008D1C4 D_800BCA9E
+rock_neo 8008D1D0 D_800BCB39
+rock_neo 8008D1DC D_800BCB45
+rock_neo 8008D1E8 D_800BCB4E
+rock_neo 8008D1F4 D_800BCBE2
+rock_neo 8008D200 D_800BCC45
+rock_neo 8008D20C D_800BCCB5
+rock_neo 8008D218 D_800BCCEE
+rock_neo 8008D224 D_800BCD2E
+rock_neo 8008D230 D_800BCD5A
+rock_neo 8008D23C D_800BCD93
+rock_neo 8008D248 D_800BCDC6
+rock_neo 8008D254 D_800BCE11
+rock_neo 8008D260 D_800BCE5D
+rock_neo 8008D26C D_800BCEC1
+rock_neo 8008D278 D_800BCF18
+rock_neo 8008D284 D_800BCF44
+rock_neo 8008D290 D_800BCF52
+rock_neo 8008D29C D_800BCF64
+rock_neo 8008D2A8 D_800BCF6B
+rock_neo 8008D2B4 D_800BCF9F
+rock_neo 8008D2C0 D_800BCFA6
+rock_neo 8008D2CC D_800BCFEA
+rock_neo 8008D2D8 D_800BCFFA
+rock_neo 8008D2E4 D_800BD01E
+rock_neo 8008D2F0 D_800BD04A
+rock_neo 8008D2FC D_800BD076
+rock_neo 8008D308 D_800BD0CD
+rock_neo 8008D314 D_800BD10D
+rock_neo 8008D320 D_800BD158
+rock_neo 8008D32C D_800BD16A
+rock_neo 8008D338 D_800BD17C
+rock_neo 8008D344 D_800BD18E
+rock_neo 8008D350 D_800BD1B0
+rock_neo 8008D35C D_800BD1C2
+rock_neo 8008D368 D_800BD1D4
+rock_neo 8008F168 D_8008F7EC x2
+rock_neo 8008F170 D_8008F7FC x5
+rock_neo 8008F184 D_8008F80C x3
+rock_neo 8008F190 D_8008F81C x12
+rock_neo 8008F1C0 D_8008F82C x16
+rock_neo 80091EEC D_80011630+0x10
+rock_neo 80092024 D_800116F0+0xFC
+rock_neo 80092028 D_800116F0+0xF4
+rock_neo 8009202C D_800116F0+0xE8
+rock_neo 80092030 D_800116F0+0xE0
+rock_neo 80092034 D_800116F0+0xD4
+rock_neo 80092038 D_800116F0+0xC8
+rock_neo 8009203C D_800116F0+0xBC
+rock_neo 80092040 D_800116F0+0xB0
+rock_neo 80092044 D_800116F0+0xA8
+rock_neo 80092048 D_800116F0+0x9C
+rock_neo 8009204C D_800116F0+0x90
+rock_neo 80092050 D_800116F0+0x88
+rock_neo 80092054 D_800116F0+0x7C
+rock_neo 80092058 D_800116F0+0x6C
+rock_neo 8009205C D_800116F0+0x60
+rock_neo 80092060 D_800116F0+0x5C
+rock_neo 80092064 D_800116F0+0x50
+rock_neo 80092068 D_800116F0+0x44
+rock_neo 8009206C D_800116F0+0x5C
+rock_neo 80092070 D_800116F0+0x38
+rock_neo 80092074 D_800116F0+0x2C
+rock_neo 80092078 D_800116F0+0x20
+rock_neo 8009207C D_800116F0+0x14
+rock_neo 80092080 D_800116F0+0x5C x4
+rock_neo 80092090 D_800116F0+0x8
+rock_neo 80092094 D_800116F0+0x5C x4
+rock_neo 800920A4 D_800116F0+0x13C
+rock_neo 800920A8 D_800116F0+0x130
+rock_neo 800920AC D_800116F0+0x124
+rock_neo 800920B0 D_800116F0+0x118
+rock_neo 800920B4 D_800116F0+0x110
+rock_neo 800920B8 D_800116F0+0x104
+rock_neo 800920BC D_800116F0+0x5C x2
+rock_neo 800922F4 D_800118E8+0x8
+rock_neo 800976D0 D_80011A50+0xC
+rock_neo 800976D4 func_8007F094+0x30
+rock_neo 800976DC _otc+0xE8
+rock_neo 800976E4 _ctl+0x3C
+rock_neo 800976EC _otc+0x580
+rock_neo 800976F0 _otc+0x344
+rock_neo 800976F8 _ctl+0x28
+rock_neo 80097708 get_dx+0xB0
+ST00 8011C928 Small_obj01_init
+ST00 8011C92C Small_obj01_play
+ST00 8011C930 Small_obj01_open
+ST00 8011C934 Small_obj01_open_wait
+ST00 8011C938 Small_obj01_close
+ST00 8011C93C Small_obj01_shut
+ST03 80114F40 Area_routine_empty x6
+ST03 80114F64 Area_routine_empty x6
+ST03 80114F88 Area_routine_empty x6
+ST03 80114FAC Area_routine_empty x6
+ST03 80114FD0 Area_routine_empty x6
+ST03 80114FF4 Area_routine_empty x6
+ST03 80115018 Area_routine_empty x12
+ST03 80115050 Area_routine_empty
+ST03 80115060 Area_routine_empty x6
+ST03 80115084 Area_routine_empty x6
+ST03 801150A8 Area_routine_empty x15
+ST03 8011C6A0 =
+ST03B 80114F40 Area_routine_empty x6
+ST03B 80114F64 Area_routine_empty x6
+ST03B 80114F88 Area_routine_empty x6
+ST03B 80114FAC Area_routine_empty x6
+ST03B 80114FD0 Area_routine_empty x6
+ST03B 80114FF4 Area_routine_empty x6
+ST03B 80115018 Area_routine_empty x12
+ST03B 80115050 Area_routine_empty
+ST03B 80115060 Area_routine_empty x6
+ST03B 80115084 Area_routine_empty x6
+ST03B 801150A8 Area_routine_empty x15
+ST03B 8011C6A0 =
+ST04 8010AEC4 Area_routine_empty x10
+ST04B 8010AEC4 Area_routine_empty x10
+ST05 80130838 Area_routine_empty x2
+ST05 80130844 Area_routine_empty
+ST05 8013084C Area_routine_empty x2
+ST05 80130858 Area_routine_empty
+ST05 80130860 Area_routine_empty x2
+ST05 8013086C Area_routine_empty
+ST05 80130874 Area_routine_empty
+ST05 80130880 Area_routine_empty
+ST05 80130888 Area_routine_empty x2
+ST05 80130894 Area_routine_empty
+ST05 8013089C Area_routine_empty x2
+ST05 801308A8 Area_routine_empty
+ST05 801308B0 Area_routine_empty x2
+ST05 801308BC Area_routine_empty
+ST05 801308C4 Area_routine_empty x2
+ST05 801308D0 Area_routine_empty
+ST05 801308D8 Area_routine_empty
+ST05 801308E4 Area_routine_empty
+ST05 801308EC Area_routine_empty
+ST05 801308F8 Area_routine_empty
+ST05 80130900 Area_routine_empty
+ST05 8013090C Area_routine_empty x9
+ST05 80137A18 D_8013790C
+ST05 80137A1C D_80137950
+ST05 80137A4C D_8013795C
+ST05 80137A50 D_801379D0
+ST06 80122514 Area_routine_empty
+ST06 80122528 Area_routine_empty x2
+ST06 80122534 Area_routine_empty
+ST06 80122540 Area_routine_empty x2
+ST06 8012254C Area_routine_empty
+ST06 80122558 Area_routine_empty x2
+ST06 80122564 Area_routine_empty
+ST06 80122570 Area_routine_empty x2
+ST06 8012257C Area_routine_empty
+ST06 80122588 Area_routine_empty x2
+ST06 80122594 Area_routine_empty
+ST06 801225A0 Area_routine_empty x2
+ST06 801225AC Area_routine_empty
+ST06 801225B8 Area_routine_empty x2
+ST06 801225C4 Area_routine_empty
+ST06 801225D0 Area_routine_empty x2
+ST06 801225DC Area_routine_empty
+ST06 801225E8 Area_routine_empty x2
+ST06 801225F4 Area_routine_empty x7
+ST07 80105B24 Area_routine_empty x4
+ST07 80105B38 Area_routine_empty x2
+ST07 80106CF8 =
+ST08 80112FB0 Area_routine_empty x6
+ST08 801130B8 Area_routine_empty x6
+ST09 8011E4C0 Small_obj01_init
+ST09 8011E4C4 Small_obj01_play
+ST09 8011E4C8 Small_obj01_open
+ST09 8011E4CC Small_obj01_open_wait
+ST09 8011E4D0 Small_obj01_close
+ST09 8011E4D4 Small_obj01_shut
+ST09 8011E5CC Small_obj21_init
+ST09 8011E5D0 Small_obj21_play
+ST09 8011E5D4 Small_obj21_mode2
+ST09 8011E5D8 Small_obj21_mode3
+ST09 8011E5DC Small_obj21_close
+ST09 8011E5E0 Small_obj21_mode5
+ST09 8011E914 Small_obj2F_init
+ST09 8011E918 Small_obj2F_play
+ST09 8011E91C Small_obj2F_open
+ST09 8011E920 Small_obj2F_mode3
+ST09 8011E924 Small_obj2F_close
+ST09 8011E928 Small_obj2F_block_restore
+ST0A 80114B04 Area_routine_empty
+ST0B 80119794 Area_routine_empty x2
+ST0B 801197A4 Area_routine_empty x6
+ST0B 801197C0 Area_routine_empty x7
+ST0B 801197E0 Area_routine_empty x13
+ST0C 8010C79C Area_routine_empty x3
+ST0C 8010C7B0 Area_routine_empty x2
+ST0C 8010C7C0 Area_routine_empty x2
+ST0C 8010C7D0 Area_routine_empty x2
+ST0C 8010C7DC Area_routine_empty x3
+ST0C 8010C7EC Area_routine_empty x3
+ST0C 8010C7FC Area_routine_empty x3
+ST0C 8010C80C Area_routine_empty x3
+ST0C 8010C81C Area_routine_empty x3
+ST0C 8010C82C Area_routine_empty x7
+ST0CB 8010C79C Area_routine_empty x3
+ST0CB 8010C7B0 Area_routine_empty x2
+ST0CB 8010C7C0 Area_routine_empty x2
+ST0CB 8010C7D0 Area_routine_empty x2
+ST0CB 8010C7DC Area_routine_empty x3
+ST0CB 8010C7EC Area_routine_empty x3
+ST0CB 8010C7FC Area_routine_empty x3
+ST0CB 8010C80C Area_routine_empty x3
+ST0CB 8010C81C Area_routine_empty x3
+ST0CB 8010C82C Area_routine_empty x7
+ST0CC 8010C79C Area_routine_empty x3
+ST0CC 8010C7B0 Area_routine_empty x2
+ST0CC 8010C7C0 Area_routine_empty x2
+ST0CC 8010C7D0 Area_routine_empty x2
+ST0CC 8010C7DC Area_routine_empty x3
+ST0CC 8010C7EC Area_routine_empty x3
+ST0CC 8010C7FC Area_routine_empty x3
+ST0CC 8010C80C Area_routine_empty x3
+ST0CC 8010C81C Area_routine_empty x3
+ST0CC 8010C82C Area_routine_empty x7
+ST0D 8010C314 Area_routine_empty x3
+ST0D 8010C32C Area_routine_empty x4
+ST0D 8010C344 Area_routine_empty x2
+ST0D 8010C350 Area_routine_empty
+ST0D 8010C35C Area_routine_empty x4
+ST0D 8010C374 Area_routine_empty x4
+ST0D 8010C38C Area_routine_empty x4
+ST0D 8010C3A4 Area_routine_empty x4
+ST0D 8010C3BC Area_routine_empty x4
+ST0D 8010C3D4 Area_routine_empty x10
+ST0E 8010FEF8 Area_routine_empty x3
+ST0E 80110B24 Small_obj2F_init
+ST0E 80110B28 Small_obj2F_play
+ST0E 80110B2C Small_obj2F_open
+ST0E 80110B30 Small_obj2F_mode3
+ST0E 80110B34 Small_obj2F_close
+ST0E 80110B38 Small_obj2F_block_restore
+ST0F 80104D88 Area_routine_empty
+ST0F 80104D98 Area_routine_empty
+ST0F 80104DA8 Area_routine_empty
+ST0F 80104DB8 Area_routine_empty
+ST0F 80104DC8 Area_routine_empty
+ST0F 80104DD4 Area_routine_empty x4
+ST10 8010F9EC Area_routine_empty x6
+ST10B 8010F9EC Area_routine_empty x6
+ST11 80109900 Area_routine_empty
+ST11B 80109900 Area_routine_empty
+ST12 801083BC Area_routine_empty
+ST13 801172DC Area_routine_empty x14
+ST13 80117C94 Small_obj2F_init
+ST13 80117C98 Small_obj2F_play
+ST13 80117C9C Small_obj2F_open
+ST13 80117CA0 Small_obj2F_mode3
+ST13 80117CA4 Small_obj2F_close
+ST13 80117CA8 Small_obj2F_block_restore
+ST14 80114FA4 Area_routine_empty x5
+ST14 801159C8 Small_obj2F_init
+ST14 801159CC Small_obj2F_play
+ST14 801159D0 Small_obj2F_open
+ST14 801159D4 Small_obj2F_mode3
+ST14 801159D8 Small_obj2F_close
+ST14 801159DC Small_obj2F_block_restore
+ST15 80102770 Area_routine_empty x2
+ST16 801036B0 Area_routine_empty x3
+ST17 8011AE94 Area_routine_empty x4
+ST18 801020DC Area_routine_empty x3
+ST19 80116BAC Area_routine_empty x7
+ST19 80116BD0 Area_routine_empty x2
+ST19 80116BE0 Area_routine_empty x2
+ST19 80116C00 Area_routine_empty x2
+ST19 80116C10 Area_routine_empty x4
+ST19 80117CCC D_80117BEC x4
+ST19 80117CDC D_80117BFC x2
+ST19 80117CE4 D_80117C30 x2
+ST19 80117CEC D_80117C80 x4
+ST19 80117D04 D_80117BEC x4
+ST19 80117D14 D_80117BFC x2
+ST19 80117D1C D_80117C08 x2
+ST19 80117D24 D_80117C80 x4
+ST19 80117D3C D_80117BEC x4
+ST19 80117D4C D_80117BFC x3
+ST19 80117D58 D_80117C30
+ST19 80117D5C D_80117C80 x4
+ST19 80117D74 D_80117BEC x4
+ST19 80117D84 D_80117BFC x3
+ST19 80117D90 D_80117C30
+ST19 80117D94 D_80117C80 x4
+ST19 80117DAC D_80117BEC x4
+ST19 80117DBC D_80117BFC x3
+ST19 80117DC8 D_80117C30
+ST19 80117DCC D_80117C80 x4
+ST19 80117DE4 D_80117BEC x4
+ST19 80117DF4 D_80117BFC x2
+ST19 80117DFC D_80117C08
+ST19 80117E00 D_80117C30
+ST19 80117E04 D_80117C80 x4
+ST19 80117E1C D_80117BEC x4
+ST19 80117E2C D_80117BFC x2
+ST19 80117E34 D_80117C08 x2
+ST19 80117E3C D_80117C80 x4
+ST19 80117E54 D_80117BEC x4
+ST19 80117E64 D_80117BFC x4
+ST19 80117E74 D_80117C80 x4
+ST1A 8012E898 Area_routine_empty x17
+ST1A 801335A8 Small_obj2F_init
+ST1A 801335AC Small_obj2F_play
+ST1A 801335B0 Small_obj2F_open
+ST1A 801335B4 Small_obj2F_mode3
+ST1A 801335B8 Small_obj2F_close
+ST1A 801335BC Small_obj2F_block_restore
+ST1B 8010D138 Area_routine_empty x2
+ST1B 8010D15C Area_routine_empty x2
+ST1B 8010D180 Area_routine_empty x2
+ST1B 8010D1A4 Area_routine_empty x2
+ST1B 8010D1E0 Area_routine_empty x9
+ST1C 80103C8C D_80103C7C x14
+ST1D 80114A10 Area_routine_empty x6
+ST1E 801043F0 Area_routine_empty x7

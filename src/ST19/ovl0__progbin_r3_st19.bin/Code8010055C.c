@@ -1,4 +1,5 @@
 #include "common.h"
+#include "memory_map.h"
 #include "rock_neo/actor_kinds.h"
 #include "rock_neo/big_actor_kinds.h"
 #include "rock_neo/effect_kinds.h"
@@ -129,7 +130,7 @@ void Stage_area_enter(void) {
     extern TexRect_801005CC Map_area_grids[];
     s8 *room = &Game_area_no;
     s32 area = *room;
-    TexRect_801005CC *rect = (TexRect_801005CC *)0x80164004 + area;
+    TexRect_801005CC *rect = (TexRect_801005CC *)(MEM_STAGE_MDT + 4) + area;
     s8 *current;
     PLAYER_WORK *player;
     void *data;
@@ -142,7 +143,7 @@ void Stage_area_enter(void) {
     SLOT_801005CC->right = SLOT_801005CC->w + SLOT_801005CC->x;
     SLOT_801005CC->bottom = SLOT_801005CC->h + SLOT_801005CC->y;
     data = Map_area_grids[area].data;
-    SLOT_801005CC->buffer = 0x8015C000;
+    SLOT_801005CC->buffer = MEM_STAGE_IDX;
     SLOT_801005CC->data = data;
     player = (u8 *)&Player_work;
     switch (*room) {

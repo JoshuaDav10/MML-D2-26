@@ -1,4 +1,5 @@
 #include "common.h"
+#include "memory_map.h"
 #include "rock_neo/obj_work.h"
 #include "auto_draft.h"
 
@@ -8,7 +9,7 @@ void Support_work_clear(void) {
     void func_800177CC();
     extern u8 Support_menu_work;
 
-    func_800177CC(0x801EF000, 0x801EFFFC);
+    func_800177CC(MEM_MENU_PARTS, (MEM_MENU_PARTS + 0xFFC));
     func_800177CC(&Support_menu_work, &Support_menu_work + 0xA0);
 }
 
@@ -99,7 +100,7 @@ void Support_state_greet(void)
             goto done;
         }
         (*step)++;
-        MojiTaskExec(0, 0x801E4000, 1);
+        MojiTaskExec(0, MEM_MENU_MSG, 1);
     }
     if (Moji_flag >= 0) {
         *(s32 *)&Support_menu_work = Support_greet_state_tbl[Moji_flag & 0xFF];
@@ -118,7 +119,7 @@ void Support_state_leave(void) {
 
     switch (state) {
     case 0:
-        MojiTaskExec(0, 0x801E4000, 0x1C);
+        MojiTaskExec(0, MEM_MENU_MSG, 0x1C);
         (*step)++;
         break;
     case 1:
@@ -184,8 +185,8 @@ void Actor_model_draw_unclipped(s32);
 
 /* Draws the two figures. */
 void Support_figures_draw(void) {
-    Actor_model_draw_unclipped(0x801EE000);
-    Actor_model_draw_unclipped(0x801EE800);
+    Actor_model_draw_unclipped(MEM_MENU_FIGURE1);
+    Actor_model_draw_unclipped(MEM_MENU_FIGURE2);
 }
 
 extern s32 (*Support_figure1_mode_tbl[])();
@@ -194,7 +195,7 @@ extern u8 Support_figure1_mode;
 /* Runs the first figure's routine for its mode. This is the figure the camera turns to for the
  * menu of state 4. */
 void Support_figure1_run(void) {
-    Support_figure1_mode_tbl[Support_figure1_mode](0x801EE000);
+    Support_figure1_mode_tbl[Support_figure1_mode](MEM_MENU_FIGURE1);
 }
 
 typedef struct { s16 x, y, z, w; } Short4_801D85D4;
@@ -252,7 +253,7 @@ extern u8 Support_figure2_mode;
 /* Runs the second figure's routine for its mode. This is the figure the camera turns to for the
  * menu of state 3. */
 void Support_figure2_run(void) {
-    Support_figure2_mode_tbl[Support_figure2_mode](0x801ee800);
+    Support_figure2_mode_tbl[Support_figure2_mode](MEM_MENU_FIGURE2);
 }
 
 /* Mode 0 of the second figure: puts it at (0x40, 0, 0x60), sets its model, scale and animation 0,
@@ -335,7 +336,7 @@ void Support_state_figure2_menu(void) {
         SUPPORT_MENU.step[1]++;
         break;
     case 2:
-        MojiTaskExec(0, 0x801E4000, 5);
+        MojiTaskExec(0, MEM_MENU_MSG, 5);
         SUPPORT_MENU.x94 = 8;
         SUPPORT_MENU.step[1]++;
         break;
@@ -461,7 +462,7 @@ void Support_talk(void) {
 
     switch (state) {
     case 0:
-        MojiTaskExec(0, 0x801E4000, 0xA);
+        MojiTaskExec(0, MEM_MENU_MSG, 0xA);
         Support_figure2_anim = 8;
         (*step)++;
         break;
@@ -488,8 +489,8 @@ extern u8 Support_menu_step2;
 void Support_weapon_menu(void) {
     switch (Support_menu_step2) {
     case 0:
-        MojiTaskExec(0, 0x801E4000, 0xF);
-        MojiTaskExec(1, 0x801E4000, 0x10);
+        MojiTaskExec(0, MEM_MENU_MSG, 0xF);
+        MojiTaskExec(1, MEM_MENU_MSG, 0x10);
         Support_figure2_anim = 8;
         Support_menu_step2 += 1;
         break;
@@ -519,7 +520,7 @@ void Support_weapon_change(void) {
     extern void Support_panel_init();
     extern void Support_weapon_change_input();
     extern s16 Support_figure2_x, Support_figure2_y, Support_figure2_z;
-    OBJ_WORK *object = (u8 *)0x801EE800;
+    OBJ_WORK *object = (u8 *)MEM_MENU_FIGURE2;
 
     switch (SUPPORT_MENU.step[3]) {
     case 0:
@@ -563,7 +564,7 @@ void Support_weapon_change(void) {
         SUPPORT_MENU.panel_x += 0xD;
         if (SUPPORT_MENU.panel_x >= 0) {
             SUPPORT_MENU.step[3]++;
-            MojiTaskExec(0, 0x801E4000, 0x64);
+            MojiTaskExec(0, MEM_MENU_MSG, 0x64);
             SUPPORT_MENU.x94 = 8;
             SUPPORT_MENU.choice = 0;
         }
@@ -636,7 +637,7 @@ void Support_panel_init(void)
     extern u16 Support_weapon_row_tbl[];
     extern s16 Support_weapon_scroll_dir;
     extern s8 Player_weapon_special_no;
-    A3MenuObj *objects = (A3MenuObj *)0x801EF000;
+    A3MenuObj *objects = (A3MenuObj *)MEM_MENU_PARTS;
     A3MenuObj *object;
     s32 model;
     s32 i;
@@ -729,7 +730,7 @@ void Support_weapon_change_input(void) {
             MENU_801D952C(s16, 0x0A) = MENU_801D952C(s16, 0x92) * 16;
             MENU_801D952C(s16, 0x92) = 0;
             Moji_task_kill(0);
-            MojiTaskExec(0, 0x801E4000, Support_weapon_msg_tbl[Support_item_no * 2]);
+            MojiTaskExec(0, MEM_MENU_MSG, Support_weapon_msg_tbl[Support_item_no * 2]);
             MENU_801D952C(s16, 0x88) = MENU_801D952C(s16, 0x8A) = MENU_801D952C(s16, 0x8C) = 0;
         }
         if (Pad_held.pressed & 0x1000) {
@@ -738,7 +739,7 @@ void Support_weapon_change_input(void) {
         }
         if (Pad_held.pressed & 0x4008) {
             Moji_task_kill(0);
-            MojiTaskExec(0, 0x801E4000, 0x65);
+            MojiTaskExec(0, MEM_MENU_MSG, 0x65);
             Sound_call(0x88, 0, 0);
             MENU_801D952C(s16, 0x94) = 8;
             ((Cell_801D952C *)&MENU_801D952C(s16, 0x90))->value = 1;
@@ -796,7 +797,7 @@ void Support_weapon_enhance_input(void) {
             MENU_801D9794(s16, 0x92) = 0;
             Moji_task_kill(0);
             Text_arg_index_set(MENU_801D9794(s32, 0x60));
-            MojiTaskExec(0, 0x801E4000, 0x83);
+            MojiTaskExec(0, MEM_MENU_MSG, 0x83);
             MENU_801D9794(s16, 0x88) = MENU_801D9794(s16, 0x8A) = MENU_801D9794(s16, 0x8C) = 0;
         }
         if (Pad_held.pressed & 0x1000) {
@@ -808,7 +809,7 @@ void Support_weapon_enhance_input(void) {
         if (Pad_held.pressed & 0x4008) {
             Moji_task_kill(0);
             Text_arg_money_set(((u16 (*)[20])Weapon_enhance_price_tbl)[Support_item_no][Player_weapon_level_tbl[Support_weapon_tbl[Support_item_no] * 8]] * 10);
-            MojiTaskExec(0, 0x801E4000, 0x99);
+            MojiTaskExec(0, MEM_MENU_MSG, 0x99);
             MENU_801D9794(s16, 0x94) = 8;
             MENU_801D9794(s16, 0x90) = 1;
         }
@@ -892,7 +893,7 @@ void Support_weapon_enhance_line_input(void) {
             break;
         }
         Text_arg_money_set(price);
-        MojiTaskExec(0, 0x801E4000, message);
+        MojiTaskExec(0, MEM_MENU_MSG, message);
     }
     if (Pad_pressed[0] & 0x1000) {
         SUPPORT_MENU.choice = 2;
@@ -902,11 +903,11 @@ void Support_weapon_enhance_line_input(void) {
     if ((Moji_flag & 0x20000) && (Pad_pressed[0] & 0x4008)) {
         Moji_task_kill(0);
         if (Game_money_short_check(-price) != 0) {
-            MojiTaskExec(0, 0x801E4000, 0x85);
+            MojiTaskExec(0, MEM_MENU_MSG, 0x85);
             SUPPORT_MENU.choice = 1;
         } else {
             SUPPORT_MENU.price = price;
-            MojiTaskExec(0, 0x801E4000, 0x86);
+            MojiTaskExec(0, MEM_MENU_MSG, 0x86);
             SUPPORT_MENU.choice = 3;
         }
         SUPPORT_MENU.x94 = 8;
@@ -1013,7 +1014,7 @@ void Support_panel_run(void) {
     extern s16 Sin64_tbl[][2];
     extern u16 Support_weapon_tbl[];
     extern u8 Support_label_uv_tbl[][2];
-    Part_801D9C74 *parts = (Part_801D9C74 *)0x801EF000;
+    Part_801D9C74 *parts = (Part_801D9C74 *)MEM_MENU_PARTS;
     s32 item = SUPPORT_MENU.item;
     Quad_801D9C74 *quad;
     s32 i;
@@ -1202,7 +1203,7 @@ void Support_weapon_enhance(void) {
     extern u8 Player_weapon_level_tbl[];
     extern u16 Support_weapon_tbl[];
     extern s16 Support_figure2_x, Support_figure2_y, Support_figure2_z;
-    OBJ_WORK *object = (u8 *)0x801EE800;
+    OBJ_WORK *object = (u8 *)MEM_MENU_FIGURE2;
 
     switch (SUPPORT_MENU.step[3]) {
     case 0:
@@ -1247,22 +1248,22 @@ void Support_weapon_enhance(void) {
         if (SUPPORT_MENU.panel_x >= 0) {
             SUPPORT_MENU.step[3]++;
             Text_arg_index_set(SUPPORT_MENU.item);
-            MojiTaskExec(0, 0x801E4000, 0x83);
-            MojiTaskExec(1, 0x801E4000, 0x82);
+            MojiTaskExec(0, MEM_MENU_MSG, 0x83);
+            MojiTaskExec(1, MEM_MENU_MSG, 0x82);
             SUPPORT_MENU.x94 = 8;
             SUPPORT_MENU.choice = 0;
         }
         Support_panel_run_change();
         break;
     case 4:
-        MojiTaskExec(3, 0x801E4000, 2);
+        MojiTaskExec(3, MEM_MENU_MSG, 2);
         Support_weapon_enhance_input();
         Support_panel_run_enhance();
         switch (SUPPORT_CELL(s16, choice)) {
         case 0:
             break;
         case 1:
-            MojiTaskExec(1, 0x801E4000, 0x84);
+            MojiTaskExec(1, MEM_MENU_MSG, 0x84);
             SUPPORT_MENU.step[3] = 5;
             SUPPORT_CELL(s16, choice) = 0;
             SUPPORT_MENU.line = 0;
@@ -1288,8 +1289,8 @@ void Support_weapon_enhance(void) {
             break;
         case 2:
             Text_arg_index_set(SUPPORT_MENU.item);
-            MojiTaskExec(0, 0x801E4000, 0x83);
-            MojiTaskExec(1, 0x801E4000, 0x82);
+            MojiTaskExec(0, MEM_MENU_MSG, 0x83);
+            MojiTaskExec(1, MEM_MENU_MSG, 0x82);
             SUPPORT_MENU.x94 = 8;
             SUPPORT_MENU.choice = 0;
             SUPPORT_MENU.step[3] = 4;
@@ -1307,7 +1308,7 @@ void Support_weapon_enhance(void) {
             if ((Moji_flag & 0xFF) == 0) {
                 SUPPORT_MENU.step[3] = 8;
             } else {
-                MojiTaskExec(1, 0x801E4000, 0x84);
+                MojiTaskExec(1, MEM_MENU_MSG, 0x84);
                 SUPPORT_MENU.step[3] = 5;
                 SUPPORT_MENU.x9C = 1;
             }
@@ -1318,7 +1319,7 @@ void Support_weapon_enhance(void) {
         Game_money_add(-SUPPORT_MENU.price, 0, 0);
         Support_panel_run_enhance();
         Weapon_ammo_refill();
-        MojiTaskExec(0, 0x801E4000, 0x87);
+        MojiTaskExec(0, MEM_MENU_MSG, 0x87);
         Sound_call(0x89, 0, 0);
         SUPPORT_MENU.step[3]++;
         break;
@@ -1326,7 +1327,7 @@ void Support_weapon_enhance(void) {
     case 9:
         Support_panel_run_enhance();
         if (!(Moji_flag & 0x08000000)) {
-            MojiTaskExec(1, 0x801E4000, 0x84);
+            MojiTaskExec(1, MEM_MENU_MSG, 0x84);
             SUPPORT_MENU.step[3] = 5;
             SUPPORT_MENU.x9C = 1;
         }
@@ -1374,7 +1375,7 @@ void Support_develop_menu(void)
 
     switch (*step) {
     case 0:
-        MojiTaskExec(0, 0x801E4000, 0x14);
+        MojiTaskExec(0, MEM_MENU_MSG, 0x14);
         Support_figure2_anim = 8;
         (*step)++;
         break;
@@ -1441,9 +1442,9 @@ void Support_develop_run(void) {
         break;
     case 5:
         if (Support_develop_made != 0) {
-            MojiTaskExec(0, 0x801E4000, 0x15);
+            MojiTaskExec(0, MEM_MENU_MSG, 0x15);
         } else {
-            MojiTaskExec(0, 0x801E4000, 0x17);
+            MojiTaskExec(0, MEM_MENU_MSG, 0x17);
         }
         Support_figure2_anim = 8;
         goto next_step;
@@ -1519,7 +1520,7 @@ void Support_car_menu(void) {
         Sce_flag_on(0x319);
         Sce_flag_on(0x31A);
         Sce_flag_off(Support_stage_place_tbl[Game_stage_no] + 0x318);
-        MojiTaskExec(0, 0x801E4000, 0x19);
+        MojiTaskExec(0, MEM_MENU_MSG, 0x19);
         Support_figure2_anim = 8;
         (*step)++;
         break;
@@ -1660,7 +1661,7 @@ void Support_state_figure1_menu(void) {
         Support_menu_step++;
         break;
     case 2:
-        MojiTaskExec(0, 0x801E4000, 0x8F);
+        MojiTaskExec(0, MEM_MENU_MSG, 0x8F);
         ((Step_801DB8F8 *)&Support_menu_step)->value++;
         break;
     case 3:
@@ -1782,7 +1783,7 @@ void Support_state_weapon11_give(void)
 
     switch (state) {
     case 0:
-        MojiTaskExec(0, 0x801E4000, 0x1E);
+        MojiTaskExec(0, MEM_MENU_MSG, 0x1E);
         (*step)++;
         break;
     case 1:

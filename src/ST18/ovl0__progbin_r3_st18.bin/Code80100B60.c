@@ -1,4 +1,5 @@
 #include "common.h"
+#include "memory_map.h"
 #include "rock_neo/scene.h"
 
 /* Keep these stage routines in link order. */
@@ -59,7 +60,7 @@ void Stage_area_enter(void) {
     data = Map_area_grids[area].data;
     Player_weapon_mode[0] = 0; /* Clear the weapon mode. */
     placement_list = Stage_obj_list_tbl[area];
-    STAGE_TEX_SLOT->buffer = 0x8015C000;
+    STAGE_TEX_SLOT->buffer = MEM_STAGE_IDX;
     STAGE_TEX_SLOT->data = data;
     STAGE_TEX_SLOT->table = Stage_area_exit_tbl[area];
     Obj_list_create(placement_list, *(s8 *)&Area_change_pos_from_list);

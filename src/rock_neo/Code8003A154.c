@@ -1,4 +1,5 @@
 #include "common.h"
+#include "memory_map.h"
 #include "rock_neo/part_kinds.h"
 
 /* Keep these routines in link order. */
@@ -297,8 +298,8 @@ void Light_bake_map(void) {
     matrix.m[1][2] = Light_bake_color3_g << 4;
     matrix.m[2][2] = Light_bake_color3_b << 4;
     SetColorMatrix(&matrix);
-    for (i = 0; ((Model_8003A538 *)0x8013A004)[i].model != 0; i++) {
-        list = (u32 *)((((Model_8003A538 *)0x8013A004)[i].model & 0xFFFFFF) + 0x18);
+    for (i = 0; ((Model_8003A538 *)(MEM_STAGE_HED + 4))[i].model != 0; i++) {
+        list = (u32 *)((((Model_8003A538 *)(MEM_STAGE_HED + 4))[i].model & 0xFFFFFF) + 0x18);
         for (part = 6; part < 12; part++, list++) {
             face = (u8 *)(*list & 0xFFFFFF);
             header = *(u32 *)face;
@@ -373,7 +374,7 @@ void Light_bake_fixed_model(void) {
     SetColorMatrix(&matrix);
     part = 6;
     mask = 0xFFFFFF;
-    for (list = (u32 *)0x801F6048; part < 12; part++, list++) {
+    for (list = (u32 *)(MEM_MENU_STG + 0x48); part < 12; part++, list++) {
         face = (u8 *)(*list & mask);
         header = *(u32 *)face;
         face += (header & 0xFF) * 4 + 4;
@@ -475,7 +476,7 @@ u32 Model_find(u32 id) {
         if (i >= 0x800) {
             break;
         }
-        if (((u32 *)0x8013A000)[i * 2] == id) {
+        if (((u32 *)MEM_STAGE_HED)[i * 2] == id) {
             return Map_model_list[i].model;
         }
     }

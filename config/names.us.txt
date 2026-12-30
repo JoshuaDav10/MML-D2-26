@@ -1,0 +1,60 @@
+# Names the main program is linked with, besides those that its own files define.
+# tools/verify/addresses.py turns this into build/rock_neo.names.ld.
+#
+#   NAME = EXPRESSION;                 a place inside something, so that it follows when that moves
+#   top NAME                           also give the linker NAME.top, the upper half of the address
+#   entry NAME PROGRAM/FUNCTION ADDR   a function of the menu program that main program code calls
+#   dead NAME                          leads nowhere in the original game either
+
+# Places inside library functions and their data
+D_8007C190 = _patch_gte + 0x68;
+D_8007C1C8 = _patch_gte + 0xA0;
+D_80080410 = func_800803D8 + 0x38;
+D_80080478 = func_800803D8 + 0xA0;
+D_8008064C = _send_pad + 0x7C;
+D_8008065C = _send_pad + 0x8C;
+
+# Library functions that have no name of their own in the main program. Only stage programs call them.
+func_8007AC28 = MulMatrix + 0x110;
+func_8007BAC8 = RotMatrixYXZ + 0x290;
+func_8007BE08 = RotMatrixY + 0x1A0;
+func_8007C658 = AddPrim + 0xB4;
+func_8007C7C0 = AddPrim + 0x21C;
+func_8007C8A8 = AddPrim + 0x304;
+
+# A second name for variables near gp. By their usual name the compiler reads them through gp;
+# in a few places the original loads the whole address.
+Moji_flag_far = Moji_flag;
+Moji_flag3_far = Moji_flag3;
+Moji_flag_less4 = Moji_flag - 0x4;
+Moji_cursor_bytes_far = Moji_cursor_bytes;
+
+# Fields of the debug menu's work
+Debug_work_pressed = Debug_work + 0x4;
+Debug_work_held = Debug_work + 0x6;
+Debug_work_state = Debug_work + 0x8;
+
+# Where hand-written routines keep the stack pointer
+Stack_save = Cd_ring_full + 0xC;
+Stack_move_save = Big_actor_free_bits + 0x4;
+
+# Ends of the two rows of records that Body_draw_all goes through
+Body_draw_pool_a_end = Big_actor_pool + 4 * 0x560;
+Body_draw_pool_b_end = Actor_pool + 16 * 0x560;
+
+# Used by a lui/ori pair, which needs the plain upper half
+top Stack_save
+top Stack_move_save
+top Palette_dirty
+top Palette_buf
+top Draw_depth_shade_tbl
+top Body_draw_pool_a_end
+top Body_draw_pool_b_end
+
+# The menu program
+entry Support_work_clear SUPPORT/Support_work_clear 801D8130
+entry Support_run SUPPORT/Support_run 801D816C
+
+# Calls to these are in unused stage code. In the original they point past the end of the program.
+dead func_8010D400
+dead func_8010D9F8

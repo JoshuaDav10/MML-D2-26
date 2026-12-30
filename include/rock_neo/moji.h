@@ -60,6 +60,11 @@ s32 Moji_init();
 extern u8 Moji_flag[8];  // 0x80098A58 (flag masks like MOJI_TASK0_ON view it as u32)
 extern MOJI_TASK Moji_work[]; // 0x800BB6B8, stride 0xC4; slot 4 = system slot
 extern u32 Moji_flag3; // 0x80098B30
+/* The same under a second name (config/names.us.txt). An array of unknown size is not read
+   through gp: the compiler loads the whole address, as the original does in sub_scrn.c and game.c. */
+extern u32 Moji_flag_far[];
+extern u32 Moji_flag3_far[];
+extern u8 Moji_cursor_bytes_far[];
 
 #define MOJI_TASK0_ON 0x8000000
 #define MOJI3_PARTS_TASK 0x10000

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "memory_map.h"
 #include "rock_neo/part_kinds.h"
 
 /* Keep these routines in link order. */
@@ -168,14 +169,14 @@ void Hit_run(void) {
     u32 n;
     u32 group;
 
-    *(s32 *)0x800D9BE4 = VSync(1);
+    *(s32 *)(MEM_DRAW_TIMES + 0x18) = VSync(1);
     Shot_fire_update();
     Target_current = Target_nearest(Player_work);
     group = 0xFF000000;
     n = Hit_count;
     Hit_count = 0;
     if (n >= 2) {
-        *(s32 *)0x800D9BF4 = (u16)(VSync(1) - *(s32 *)0x800D9BE4);
+        *(s32 *)(MEM_DRAW_TIMES + 0x28) = (u16)(VSync(1) - *(s32 *)(MEM_DRAW_TIMES + 0x18));
         for (i = 0; i < n - 1; i++) {
             for (j = i + 1; j < n; j++) {
                 if ((Hit_group_pair_tbl[*(u16 *)(Hit_list_group + i * 12) >> 13] << (*(u16 *)(Hit_list_group + j * 12) >> 13)) & 0x80) {
@@ -185,7 +186,7 @@ void Hit_run(void) {
                 }
             }
         }
-        *(s32 *)0x800D9BF8 = (u16)(VSync(1) - *(s32 *)0x800D9BE4);
+        *(s32 *)(MEM_DRAW_TIMES + 0x2C) = (u16)(VSync(1) - *(s32 *)(MEM_DRAW_TIMES + 0x18));
     }
 }
 

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "memory_map.h"
 #include "rock_neo/part_kinds.h"
 #include "rock_neo/player_work.h"
 #include "auto_draft.h"
@@ -1256,7 +1257,7 @@ extern s32 Prim_queue_count;
 /* Resets drawing state: empties the shadow queue and the sprite and line list of Prim_queue_draw, clears the two
  * map cell bit tables at 0x8015BC00, sets draw mode 0 and both far limits (0x1F800006, 0x1F800076) to 0xE00. */
 void Draw_queues_init(void) {
-    func_800177CC(0x8015BC00, 0x8015BFFC);
+    func_800177CC(MEM_MAP_SEEN, (MEM_STAGE_IDX - 4));
     Shadow_queue_count = 0;
     *(s8 *)0x1F800075 = 0;
     *(s16 *)0x1F800004 = 0;
@@ -1276,12 +1277,12 @@ void Pl_face_set(s32 actor, u32 first, u32 second) {
     column = first % 6;
     row *= 0x33;
     column *= 0x2A;
-    Pl_mesh_uv_offset_set(0x800F7820, (row << 8) | column);
+    Pl_mesh_uv_offset_set((MEM_PL_MODEL + 0x20), (row << 8) | column);
     row = second / 6;
     column = second % 6;
     row *= 0x33;
     column *= 0x2A;
-    Pl_mesh_uv_offset_set(0x800F7830, (row << 8) | column);
+    Pl_mesh_uv_offset_set((MEM_PL_MODEL + 0x30), (row << 8) | column);
 }
 
 /* Sets the texture coordinates of a player mesh's FT3 and FT4 packets (both buffers) to those of the untouched copy

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "memory_map.h"
 
 /* The disc queue. Entries of four words sit at Cd_queue; Cd_queue_end
    is the next free one and Cd_queue_head points at the head. Cd_queue_update runs
@@ -476,7 +477,7 @@ void Cd_cmd_load(void)
                     Cd_load_work.y = header->y;
                     Cd_load_work.w = header->w;
                     Cd_load_work.h.word = header->h;
-                    Cd_load_work.x18.word = header->x * 0x1820 + 0x8014B000;
+                    Cd_load_work.x18.word = header->x * 0x1820 + MEM_SOUND_VAB;
                     Cd_load_work.x1C.flag = 1;
                     if (header->x == 4) {
                         if (Game_work.vab[4].bank == header->y) {
@@ -497,7 +498,7 @@ void Cd_cmd_load(void)
                     Cd_load_sectors_left[0]--;
                     break;
                 case 7:
-                    Cd_load_seq_address.word = Sound_seq_files[header->x].address = header->w + 0x8013B000;
+                    Cd_load_seq_address.word = Sound_seq_files[header->x].address = header->w + MEM_SOUND_SEQ;
                     Cd_load_seq_new.flag = 0;
                     if (Sound_seq_files[header->x].id != header->y) {
                         Sound_seq_files[header->x].id = header->y;
@@ -505,7 +506,7 @@ void Cd_cmd_load(void)
                     }
                     break;
                 case 8:
-                    Cd_load_seq_new.word = Sound_seq_files[header->x].address = header->h + 0x8013B000;
+                    Cd_load_seq_new.word = Sound_seq_files[header->x].address = header->h + MEM_SOUND_SEQ;
                     Cd_load_image_x.flag = 0;
                     if (Sound_seq_files[header->x].id != header->y) {
                         Sound_seq_files[header->x].id = header->y;
@@ -573,7 +574,7 @@ void Cd_cmd_load(void)
                 } else if (Cd_load_work.h.word != 0) {
                     Mem_copy_words(SECTOR, Cd_load_work.x18.word, Cd_load_work.h.word / 4);
                     Cd_load_work.h.word = 0;
-                    Game_work.vab[Cd_load_work.x].id = SsVabOpenHeadSticky(Cd_load_work.x * 0x1820 + 0x8014B000, (s16)Cd_load_work.x, Cd_load_work.w);
+                    Game_work.vab[Cd_load_work.x].id = SsVabOpenHeadSticky(Cd_load_work.x * 0x1820 + MEM_SOUND_VAB, (s16)Cd_load_work.x, Cd_load_work.w);
                 } else {
                     if (SsVabTransBodyPartly(SECTOR, 0x800, Game_work.vab[Cd_load_work.x].id) == Game_work.vab[Cd_load_work.x].id) {
                         Cd_sub_step = 0;

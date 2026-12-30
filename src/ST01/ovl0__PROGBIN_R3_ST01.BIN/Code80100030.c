@@ -1,4 +1,5 @@
 #include "common.h"
+#include "memory_map.h"
 #include "rock_neo/scene.h"
 #include "rock_neo/obj_work.h"
 #include "rock_neo/game.h"
@@ -59,7 +60,7 @@ void Stage_area_enter(void) {
     STAGE_TEX_SLOT->right = STAGE_TEX_SLOT->w + STAGE_TEX_SLOT->x;
     STAGE_TEX_SLOT->bottom = STAGE_TEX_SLOT->h + STAGE_TEX_SLOT->y;
     STAGE_TEX_SLOT->data = Map_area_grids[area].data;
-    STAGE_TEX_SLOT->buffer = 0x8015C000;
+    STAGE_TEX_SLOT->buffer = MEM_STAGE_IDX;
     STAGE_TEX_SLOT->table = Stage_area_exit_tbl[area];
     Obj_list_create(list, Area_change_pos_from_list);
     Area_look_load(&Stage_block_look_tbl[Stage_area_block_look_index_tbl[*area_no]], &Stage_area_light_tbl[*area_no]);

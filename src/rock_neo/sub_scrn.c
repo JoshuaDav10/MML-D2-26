@@ -2,6 +2,7 @@
 #include "rock_neo/player_work.h"
 #define ACCEPT_REORDERING_BULLSHIT
 #include "common.h"
+#include "memory_map.h"
 
 #include "rock_neo/cd.h"
 #include "rock_neo/game.h"
@@ -42,11 +43,11 @@ s32 Sub_screen_menu_init(s32* arg0) {
    (normal items, special items, buster parts, special weapons, options) and 5 to page 8 (close).
    Otherwise Select goes to page 7 (reset prompt) and Start to page 8. */
 s32 Sub_screen_menu_select(s32 *next) {
-    extern struct { u32 unused; u32 flag; } Cd_load_kind;
+    extern struct { u32 unused; u32 flag; } Moji_flag_less4;
 
     Sub_screen_basic_param_set();
-    if (Cd_load_kind.flag & 0x40000000) {
-        switch (Cd_load_kind.flag & 0xFF) {
+    if (Moji_flag_less4.flag & 0x40000000) {
+        switch (Moji_flag_less4.flag & 0xFF) {
         case 0:
             *next = 2;
             break;
@@ -76,8 +77,8 @@ s32 Sub_screen_menu_select(s32 *next) {
 
 /* Moji_flag, the second word here. The header's 8-byte array would be read through gp,
    and its plain address would be kept in a register across the two writes. */
-#define MOJI_FLAG_8005ED9C Cd_load_kind.flag
-#define TEXT_8005ED9C(slot, line) MojiTaskExec(slot, 0x801F2000, line)
+#define MOJI_FLAG_8005ED9C Moji_flag_less4.flag
+#define TEXT_8005ED9C(slot, line) MojiTaskExec(slot, MEM_SUB_SCREEN_MSG, line)
 /* Page 2, Normal Items: loads the page, lets an item (number 0x40 and up) be picked and asks before
    using it. 0x40 repairs the shield, 0x41 refills the weapon's ammo, 0x42 and 0x43 start the two
    timers at Pl_camouflage_timer and Pl_invulnerable_timer (the messages call them camouflage barrier and temporary
@@ -93,7 +94,7 @@ s32 Sub_screen_item_run(SUB_SCREEN_WORK *subp) {
     void Pl_camouflage_time_set(s16);
     extern u8 Weapon_gauge_tbl[][5][4];
     extern u16 Weapon_gauge_row_tbl[];
-    extern struct { u32 unused; u32 flag; } Cd_load_kind;
+    extern struct { u32 unused; u32 flag; } Moji_flag_less4;
     PL_WORK *pl = &Player_work;
     u32 flags;
     s32 weapon;
@@ -115,7 +116,7 @@ s32 Sub_screen_item_run(SUB_SCREEN_WORK *subp) {
         break;
     case 2:
         if (MOJI_FLAG_8005ED9C & 0x40000000) {
-            subp->pick = *(u8 *)0x80098B30;
+            subp->pick = *(u8 *)Moji_flag3_far;
             if (subp->pick != 0xFF) {
                 Sound_call(0x82, 1, 0);
                 MOJI_FLAG_8005ED9C = MOJI_FLAG_8005ED9C | 0x4000;
@@ -248,14 +249,14 @@ s32 Sub_screen_special_run(SUB_SCREEN_WORK *subp) {
             break;
         }
         Cd_file_seek(0x16);
-        MojiTaskExec(1, 0x801F2000, 0x19);
+        MojiTaskExec(1, MEM_SUB_SCREEN_MSG, 0x19);
         Game_logo_open(0, 0x20002);
         subp->routine_1++;
         break;
     case 2:
-        if ((*(u32 *)0x80098A58) & 0x40000000) {
+        if (Moji_flag_far[0] & 0x40000000) {
             subp->routine_1++;
-            subp->pick = *(u8 *)0x80098B2E;
+            subp->pick = Moji_cursor_bytes_far[2];
         } else {
             if (Sub_screen_cancel_check()) {
                 *(s32 *)subp = 0;
@@ -317,29 +318,29 @@ void Sub_screen_life_refill_step(SUB_SCREEN_WORK *subp) {
             ((s8 *)subp)[2] += 2;
         } else if (Player_work.life == Player_work.life_max) {
             Sound_call(0x82, 1, 0);
-            MojiTaskExec(0, 0x801F2000, 0x40);
+            MojiTaskExec(0, MEM_SUB_SCREEN_MSG, 0x40);
             ((s8 *)subp)[2] += 2;
         } else if (Game_work.canteen == 0) {
             Sound_call(0x82, 1, 0);
-            MojiTaskExec(0, 0x801F2000, 0x41);
+            MojiTaskExec(0, MEM_SUB_SCREEN_MSG, 0x41);
             ((s8 *)subp)[2] += 2;
         } else {
-            MojiTaskExec(0, 0x801F2000, 0x42);
+            MojiTaskExec(0, MEM_SUB_SCREEN_MSG, 0x42);
             ((s8 *)subp)[2]++;
         }
         break;
     case 1:
-        if ((*(u32 *)0x80098A58) & 0x40000000) {
-            if (((*(u32 *)0x80098A58) & 0xFF) == 0) {
+        if (Moji_flag_far[0] & 0x40000000) {
+            if ((Moji_flag_far[0] & 0xFF) == 0) {
                 PL_WORK *player = &Player_work;
                 GAME_WORK *game = &Game_work;
 
                 if (game->canteen < (player->life_max - (player->life & 0xF0)) >> 4) {
-                    MojiTaskExec(0, 0x801F2000, 0x44);
+                    MojiTaskExec(0, MEM_SUB_SCREEN_MSG, 0x44);
                     player->life = (player->life & 0xF0) + game->canteen * 16;
                     game->canteen = 0;
                 } else {
-                    MojiTaskExec(0, 0x801F2000, 0x43);
+                    MojiTaskExec(0, MEM_SUB_SCREEN_MSG, 0x43);
                     game->canteen -= (player->life_max - (player->life & 0xF0)) >> 4;
                     player->life = player->life_max;
                 }
@@ -348,7 +349,7 @@ void Sub_screen_life_refill_step(SUB_SCREEN_WORK *subp) {
         }
         break;
     case 2:
-        if (!((*(u32 *)0x80098A58) & MOJI_TASK0_ON)) {
+        if (!(Moji_flag_far[0] & MOJI_TASK0_ON)) {
             ((s8 *)subp)[1] = 2;
             ((s8 *)subp)[2] = 0;
         }
@@ -366,30 +367,30 @@ void Sub_screen_equip_switch_step(SUB_SCREEN_WORK *subp) {
             switch (((u8 *)subp)[4]) {
             case 1:
                 if (*(s8 *)&Player_work.knockdown_resist) {
-                    MojiTaskExec(0, 0x801F2000, 0x33);
+                    MojiTaskExec(0, MEM_SUB_SCREEN_MSG, 0x33);
                 } else {
-                    MojiTaskExec(0, 0x801F2000, 0x32);
+                    MojiTaskExec(0, MEM_SUB_SCREEN_MSG, 0x32);
                 }
                 break;
             case 2:
                 if (Player_work.move_options & 2) {
-                    MojiTaskExec(0, 0x801F2000, 0x39);
+                    MojiTaskExec(0, MEM_SUB_SCREEN_MSG, 0x39);
                 } else {
-                    MojiTaskExec(0, 0x801F2000, 0x38);
+                    MojiTaskExec(0, MEM_SUB_SCREEN_MSG, 0x38);
                 }
                 break;
             case 3:
                 if (Player_work.move_options & 1) {
-                    MojiTaskExec(0, 0x801F2000, 0x35);
+                    MojiTaskExec(0, MEM_SUB_SCREEN_MSG, 0x35);
                 } else {
-                    MojiTaskExec(0, 0x801F2000, 0x34);
+                    MojiTaskExec(0, MEM_SUB_SCREEN_MSG, 0x34);
                 }
                 break;
             case 4:
                 if (Player_work.armor) {
-                    MojiTaskExec(0, 0x801F2000, 0x49);
+                    MojiTaskExec(0, MEM_SUB_SCREEN_MSG, 0x49);
                 } else {
-                    MojiTaskExec(0, 0x801F2000, 0x48);
+                    MojiTaskExec(0, MEM_SUB_SCREEN_MSG, 0x48);
                 }
                 break;
             }
@@ -400,39 +401,39 @@ void Sub_screen_equip_switch_step(SUB_SCREEN_WORK *subp) {
         }
         break;
     case 1:
-        if ((*(u32 *)0x80098A58) & 0x40000000) {
-            if (((*(u32 *)0x80098A58) & 0xFF) == 0) {
+        if (Moji_flag_far[0] & 0x40000000) {
+            if ((Moji_flag_far[0] & 0xFF) == 0) {
                 switch (((u8 *)subp)[4]) {
                 case 1:
                     if (*(s8 *)&Player_work.knockdown_resist) {
-                        MojiTaskExec(0, 0x801F2000, 0x3D);
+                        MojiTaskExec(0, MEM_SUB_SCREEN_MSG, 0x3D);
                     } else {
-                        MojiTaskExec(0, 0x801F2000, 0x3C);
+                        MojiTaskExec(0, MEM_SUB_SCREEN_MSG, 0x3C);
                     }
                     *(s8 *)&Player_work.knockdown_resist ^= 1;
                     break;
                 case 2:
                     if (Player_work.move_options & 2) {
-                        MojiTaskExec(0, 0x801F2000, 0x3F);
+                        MojiTaskExec(0, MEM_SUB_SCREEN_MSG, 0x3F);
                     } else {
-                        MojiTaskExec(0, 0x801F2000, 0x3E);
+                        MojiTaskExec(0, MEM_SUB_SCREEN_MSG, 0x3E);
                     }
                     Player_work.move_options ^= 2;
                     break;
                 case 3:
                     if (Player_work.move_options & 1) {
-                        MojiTaskExec(0, 0x801F2000, 0x37);
+                        MojiTaskExec(0, MEM_SUB_SCREEN_MSG, 0x37);
                     } else {
-                        MojiTaskExec(0, 0x801F2000, 0x36);
+                        MojiTaskExec(0, MEM_SUB_SCREEN_MSG, 0x36);
                     }
                     Player_work.move_options ^= 1;
                     break;
                 case 4:
                     if (Player_work.armor) {
-                        MojiTaskExec(0, 0x801F2000, 0x4B);
+                        MojiTaskExec(0, MEM_SUB_SCREEN_MSG, 0x4B);
                         Player_work.armor = 0;
                     } else {
-                        MojiTaskExec(0, 0x801F2000, 0x4A);
+                        MojiTaskExec(0, MEM_SUB_SCREEN_MSG, 0x4A);
                         Player_work.armor = Sce_flag_test(0x53A) + Sce_flag_test(0x53B) + Sce_flag_test(0x53C);
                     }
                     break;
@@ -442,7 +443,7 @@ void Sub_screen_equip_switch_step(SUB_SCREEN_WORK *subp) {
         }
         break;
     case 2:
-        if (!((*(u32 *)0x80098A58) & MOJI_TASK0_ON)) {
+        if (!(Moji_flag_far[0] & MOJI_TASK0_ON)) {
             ((s8 *)subp)[1] = 2;
             ((s8 *)subp)[2] = 0;
         }
@@ -458,9 +459,9 @@ void Sub_screen_equip_switch_now_step(SUB_SCREEN_WORK *subp) {
     case 0:
         if (Sce_flag_test(Sub_screen_item_flag_tbl[((u8 *)subp)[4]] + 0x520)) {
             if (Player_work.move_options & 2) {
-                MojiTaskExec(0, 0x801F2000, 0x3F);
+                MojiTaskExec(0, MEM_SUB_SCREEN_MSG, 0x3F);
             } else {
-                MojiTaskExec(0, 0x801F2000, 0x3E);
+                MojiTaskExec(0, MEM_SUB_SCREEN_MSG, 0x3E);
             }
             Player_work.move_options ^= 2;
         } else {
@@ -469,7 +470,7 @@ void Sub_screen_equip_switch_now_step(SUB_SCREEN_WORK *subp) {
         ((s8 *)subp)[2]++;
         break;
     case 1:
-        if (!((*(u32 *)0x80098A58) & MOJI_TASK0_ON)) {
+        if (!(Moji_flag_far[0] & MOJI_TASK0_ON)) {
             ((s8 *)subp)[1] = 2;
             ((s8 *)subp)[2] = 0;
         }
@@ -484,14 +485,14 @@ void Sub_screen_item_note_step(SUB_SCREEN_WORK* subp) {
     case 0:
         if (Sce_flag_test(Sub_screen_item_flag_tbl[((u8*)subp)[4]] + 0x520)) {
             Sound_call(SE_DECISION, 1, 0);
-            MojiTaskExec(0, 0x801F2000, ((u8*)subp)[5]);
+            MojiTaskExec(0, MEM_SUB_SCREEN_MSG, ((u8*)subp)[5]);
         } else {
             Sound_call(SE_CANCEL, 1, 0);
         }
         ((s8*)subp)[2]++;
         break;
     case 1:
-        if (!((*(u32*)0x80098A58) & MOJI_TASK0_ON)) {
+        if (!(Moji_flag_far[0] & MOJI_TASK0_ON)) {
             ((s8*)subp)[1] = 2;
             ((s8*)subp)[2] = 0;
         }
@@ -515,7 +516,7 @@ void Sub_screen_car_call_step(SUB_SCREEN_WORK *subp) {
     case 0:
         if (Sce_flag_test(Sub_screen_item_flag_tbl[((u8 *)subp)[4]] + 0x520)) {
             Sound_call(0x82, 1, 0);
-            MojiTaskExec(0, 0x801F2000, 0x4C);
+            MojiTaskExec(0, MEM_SUB_SCREEN_MSG, 0x4C);
             ((s8 *)subp)[2]++;
         } else {
             Sound_call(0x83, 1, 0);
@@ -526,27 +527,27 @@ void Sub_screen_car_call_step(SUB_SCREEN_WORK *subp) {
     case 1:
         switch (Sub_screen_car_exit_set(game)) {
         case 0:
-            MojiTaskExec(0, 0x801F2000, 0x4D);
+            MojiTaskExec(0, MEM_SUB_SCREEN_MSG, 0x4D);
             ((s8 *)subp)[2] += 2;
             break;
         case 1:
-            MojiTaskExec(0, 0x801F2000, 0x4E);
+            MojiTaskExec(0, MEM_SUB_SCREEN_MSG, 0x4E);
             ((s8 *)subp)[2]++;
             break;
         case 2:
-            MojiTaskExec(0, 0x801F2000, 0x4F);
+            MojiTaskExec(0, MEM_SUB_SCREEN_MSG, 0x4F);
             ((s8 *)subp)[2]++;
             break;
         }
         break;
     case 2:
-        if (!((*(u32 *)0x80098A58) & MOJI_TASK0_ON)) {
+        if (!(Moji_flag_far[0] & MOJI_TASK0_ON)) {
             ((s8 *)subp)[1] = 2;
             ((s8 *)subp)[2] = 0;
         }
         break;
     case 3:
-        if (!((*(u32 *)0x80098A58) & MOJI_TASK0_ON)) {
+        if (!(Moji_flag_far[0] & MOJI_TASK0_ON)) {
             Map_state_save();
             game->stage_no = game->exit_stage_no;
             game->area_no = game->exit_area_no;
@@ -651,14 +652,14 @@ void Sub_screen_graded_note_step(SUB_SCREEN_WORK *subp) {
             Sce_flag_test(Sub_screen_item_flag_tbl[((u8 *)subp)[4]] + 0x521) ||
             Sce_flag_test(Sub_screen_item_flag_tbl[((u8 *)subp)[4]] + 0x522)) {
             Sound_call(0x82, 1, 0);
-            MojiTaskExec(0, 0x801F2000, 0x47);
+            MojiTaskExec(0, MEM_SUB_SCREEN_MSG, 0x47);
         } else {
             Sound_call(0x83, 1, 0);
         }
         ((s8 *)subp)[2]++;
         break;
     case 1:
-        if (!((*(u32 *)0x80098A58) & MOJI_TASK0_ON)) {
+        if (!(Moji_flag_far[0] & MOJI_TASK0_ON)) {
             ((s8 *)subp)[1] = 2;
             ((s8 *)subp)[2] = 0;
         }
@@ -685,29 +686,27 @@ s32 Sub_screen_parts_run(SUB_SCREEN_WORK* subp) {
             break;
         }
         Cd_file_seek(22);
-        MojiTaskExec(0, 0x801F2000, 0x1D); // ???
+        MojiTaskExec(0, MEM_SUB_SCREEN_MSG, 0x1D); // ???
         Game_logo_open(2, 0x20007);
         Sub_screen_rb_parts_draw();
         subp->routine_1++;
         break;
     }
     case 2: {
-        /* raw-address derefs of Moji_flag (0x80098A58) / Moji_flag3
-           (0x80098B30): this function needs the 2-insn lui form while the
-           rest of the TU (and the gp census) uses %gp_rel — the constant
-           deref assembles to the same bytes as the original's lui/lw */
-        if (((*(u32 *)0x80098A58) & 0x480000FF) == 0x48000002) {
+        /* Moji_flag and Moji_flag3 by their second names (moji.h): the original loads
+           their whole addresses here, and goes through gp elsewhere in this file. */
+        if ((Moji_flag_far[0] & 0x480000FF) == 0x48000002) {
             Cd_read_comb(EXIT_SUB_BIN);
             subp->routine_1++;
             break;
         }
-        if (!((*(u32 *)0x80098A58) & 0x8000000)) {
-            if (!((*(u32 *)0x80098B30) & 0x10000)) {
-                if ((*(u32 *)0x80098B30) & 0x80000) {
+        if (!(Moji_flag_far[0] & 0x8000000)) {
+            if (!(Moji_flag3_far[0] & 0x10000)) {
+                if (Moji_flag3_far[0] & 0x80000) {
                     Sub_screen_gauge_ease_set(subp);
                 }
             } else {
-                if ((*(u32 *)0x80098B30) & 0x40000) {
+                if (Moji_flag3_far[0] & 0x40000) {
                     Sub_screen_gauge_ease_set(subp);
                 }
             }
@@ -822,7 +821,6 @@ void Sub_screen_rb_parts_draw(void) {
 /* Page 5, Special Weapons: shows the weapon the player brought (player 0x172) with a menu: look through
    the weapon list, equip or remove the weapon (no question asked), or close. The list shows the picture
    and gauges of each owned weapon under the cursor, and its text on confirm. */
-/* 0x80098A58 is Moji_flag and 0x80098B30 is Moji_flag3; by name the compiler would go through gp. */
 s32 Sub_screen_weapon_run(SUB_SCREEN_WORK *subp) {
     extern u8 Sub_screen_parts_slot;
     void Sub_screen_status_calc(SUB_SCREEN_WORK *subp, s32 weapon);
@@ -846,12 +844,12 @@ s32 Sub_screen_weapon_run(SUB_SCREEN_WORK *subp) {
         }
         Cd_file_seek(0x16);
         if (player->weapon_right_no != 0) {
-            MojiTaskExec(0, 0x801F2000, 0x5C);
+            MojiTaskExec(0, MEM_SUB_SCREEN_MSG, 0x5C);
         } else {
-            MojiTaskExec(0, 0x801F2000, 0x5D);
+            MojiTaskExec(0, MEM_SUB_SCREEN_MSG, 0x5D);
         }
-        if (!(*(u32 *)0x80098A58 & 0x04000000)) {
-            MojiTaskExec(1, 0x801F2000, 0x2F);
+        if (!(Moji_flag_far[0] & 0x04000000)) {
+            MojiTaskExec(1, MEM_SUB_SCREEN_MSG, 0x2F);
             if (player->chosen_weapon_no == 0) {
                 Game_logo_open(0, 0x2001C);
             }
@@ -864,24 +862,24 @@ s32 Sub_screen_weapon_run(SUB_SCREEN_WORK *subp) {
         subp->routine_1++;
         break;
     case 2:
-        if (*(u32 *)0x80098A58 & 0x40000000) {
-            switch (*(u32 *)0x80098A58 & 0xFF) {
+        if (Moji_flag_far[0] & 0x40000000) {
+            switch (Moji_flag_far[0] & 0xFF) {
             case 0:
                 Sound_call(0x82, 1, 0);
                 subp->routine_1++;
                 break;
             case 1:
                 if (player->chosen_weapon_no == 0) {
-                    MojiTaskExec(0, 0x801F2000, 0x61);
+                    MojiTaskExec(0, MEM_SUB_SCREEN_MSG, 0x61);
                 } else if (player->weapon_mode <= 0) {
-                    MojiTaskExec(0, 0x801F2000, 0x60);
+                    MojiTaskExec(0, MEM_SUB_SCREEN_MSG, 0x60);
                 } else if (player->weapon_on == 0) {
                     Text_arg_item_set(player->chosen_weapon_no + 0x80);
-                    MojiTaskExec(0, 0x801F2000, 0x5E);
+                    MojiTaskExec(0, MEM_SUB_SCREEN_MSG, 0x5E);
                     player->weapon_on = 1;
                     player->weapon_right_no = player->chosen_weapon_no;
                 } else {
-                    MojiTaskExec(0, 0x801F2000, 0x5F);
+                    MojiTaskExec(0, MEM_SUB_SCREEN_MSG, 0x5F);
                     player->weapon_on = 0;
                     /* The loop runs once and does nothing: it only gives `player` the lower saved register. */
                     do {
@@ -924,16 +922,16 @@ s32 Sub_screen_weapon_run(SUB_SCREEN_WORK *subp) {
             Game_logo_kill(0);
             Sub_screen_status_calc(subp, -1);
         }
-        if (*(u32 *)0x80098B30 & 0x40000) {
+        if (Moji_flag3_far[0] & 0x40000) {
             Sub_screen_gauge_ease_set(subp);
         }
-        if (*(u32 *)0x80098A58 & 0x40000000) {
+        if (Moji_flag_far[0] & 0x40000000) {
             if (subp->pick == 0xD) {
                 Sound_call(0x82, 1, 0);
                 subp->routine_1 += 2;
             } else if (Sce_flag_test(weapon + 0x4C0)) {
                 Sound_call(0x82, 1, 0);
-                MojiTaskExec(0, 0x801F2000, subp->pick + 0xE4);
+                MojiTaskExec(0, MEM_SUB_SCREEN_MSG, subp->pick + 0xE4);
                 subp->routine_1++;
             } else {
                 Sound_call(0x83, 1, 0);
@@ -947,14 +945,14 @@ s32 Sub_screen_weapon_run(SUB_SCREEN_WORK *subp) {
         Sub_screen_gauge_draw(subp, 1);
         break;
     case 4:
-        if (!(*(u32 *)0x80098A58 & 0x08000000)) {
+        if (!(Moji_flag_far[0] & 0x08000000)) {
             subp->routine_1 = 3;
             ((u8 *)subp)[2] = 0;
         }
         Sub_screen_gauge_draw(subp, 1);
         break;
     case 5:
-        if (!(*(u32 *)0x80098A58 & 0x08000000)) {
+        if (!(Moji_flag_far[0] & 0x08000000)) {
             subp->routine_1 = 1;
             ((u8 *)subp)[2] = 0;
         }
@@ -991,7 +989,7 @@ s32 Sub_screen_option_run(SUB_SCREEN_WORK *subp) {
         subp->routine_1++;
         break;
     case 2:
-        if (((*(u32 *)0x80098A58) & 0x40000000) || (Pad_pressed & 8)) {
+        if ((Moji_flag_far[0] & 0x40000000) || (Pad_pressed & 8)) {
             if (Pad_pressed & 8) {
                 Sound_call(0x83, 1, 0);
             }
@@ -1030,7 +1028,7 @@ s32 Sub_screen_reset_run(SUB_SCREEN_WORK *subp) {
         subp->routine_1++;
         break;
     case 1:
-        flags = *(u32 *)0x80098A58;
+        flags = Moji_flag_far[0];
         if (flags & 0x40000000) {
             if (!(flags & 0xFF)) {
                 MojiTaskExec(0, Sub_screen_reset_confirm_script, -1);
@@ -1041,7 +1039,7 @@ s32 Sub_screen_reset_run(SUB_SCREEN_WORK *subp) {
         }
         break;
     case 2:
-        flags = *(u32 *)0x80098A58;
+        flags = Moji_flag_far[0];
         if (flags & 0x40000000) {
             if (flags & 0xFF) {
                 *(s32 *)subp = 0;
@@ -1381,8 +1379,7 @@ void Sub_screen_rb_parts_calc(SUB_SCREEN_WORK *subp) {
     subp->repeat_end_1 = 0;
     subp->repeat_end_0 = 0;
 
-    /* 0x80098A58 is Moji_flag and 0x80098B30 is Moji_flag3; by name the compiler would go through gp. */
-    if (*(u32 *)0x80098A58 & 0x08000000) {
+    if (Moji_flag_far[0] & 0x08000000) {
         for (slot = 0; slot < slots; slot++) {
             part = player->rb_parts_equip_data[slot];
             if (part != 0) {
@@ -1390,7 +1387,7 @@ void Sub_screen_rb_parts_calc(SUB_SCREEN_WORK *subp) {
                 Sub_screen_rb_parts_calc_sub01(subp, part - 1);
             }
         }
-    } else if (*(u32 *)0x80098B30 & 0x10000) {
+    } else if (Moji_flag3_far[0] & 0x10000) {
         for (slot = 0; slot < slots; slot++) {
             part = player->rb_parts_equip_data[slot];
             if (part != 0) {

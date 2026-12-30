@@ -1,4 +1,5 @@
 #include "common.h"
+#include "memory_map.h"
 #include "rock_neo/actor_kinds.h"
 #include "rock_neo/big_actor_kinds.h"
 #include "rock_neo/effect_kinds.h"
@@ -88,7 +89,7 @@ void Stage_area_enter(void) {
     SP->v0 = min_z;
     SP->v1 = depth + min_z;
     SP->data = Map_area_grids[Game_area_no].data;
-    SP->clut = 0x8015C000;
+    SP->clut = MEM_STAGE_IDX;
     player = Player_work;
     switch (Game_area_no) {
     case 0:
@@ -13755,8 +13756,8 @@ void Small_obj21_doors_spawn(void) {
                                     ((void (*)(void *, void *))Obj_model_set)(half, &half->stage);
                                     half->side = props[n].parts[i];
                                     half->group = pairNo;
-                                    pos = *(Vec16_801196C0 *)(0x8015C000 + cell * 12);
-                                    half->x = (((Vec16_801196C0 *)(0x8015C000 + cell * 12))->x + props[n].x) + Small_obj21_offset_tbl[half->side][half->stage].x;
+                                    pos = *(Vec16_801196C0 *)(MEM_STAGE_IDX + cell * 12);
+                                    half->x = (((Vec16_801196C0 *)(MEM_STAGE_IDX + cell * 12))->x + props[n].x) + Small_obj21_offset_tbl[half->side][half->stage].x;
                                     half->z = Small_obj21_offset_tbl[half->side][half->stage].z + (Stage_map_block_z_tbl[cell][0] + props[n].z);
                                     half->y = Stage_map_block_y_tbl[cell][0] + props[n].y;
                                     half->matrix[0] = 0x1000;
@@ -14063,8 +14064,8 @@ void Small_obj2F_doors_spawn(void) {
                                     ((void (*)(void *, void *))Obj_model_set)(half, &half->stage);
                                     half->side = props[n].parts[i] & 0xF;
                                     half->group = pairNo;
-                                    pos = *(Vec16_8011A09C *)(0x8015C000 + cell * 12);
-                                    half->x = (((Vec16_8011A09C *)(0x8015C000 + cell * 12))->x + props[n].x) + Small_obj2F_offset_tbl[half->side].x;
+                                    pos = *(Vec16_8011A09C *)(MEM_STAGE_IDX + cell * 12);
+                                    half->x = (((Vec16_8011A09C *)(MEM_STAGE_IDX + cell * 12))->x + props[n].x) + Small_obj2F_offset_tbl[half->side].x;
                                     half->z = Small_obj2F_offset_tbl[half->side].z + (Stage_map_block_z_tbl[cell][0] + props[n].z);
                                     half->y = Stage_map_block_y_tbl[cell][0] + props[n].y;
                                     half->matrix[0] = 0x1000;

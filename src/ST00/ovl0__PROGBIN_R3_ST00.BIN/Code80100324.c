@@ -1,4 +1,5 @@
 #include "common.h"
+#include "memory_map.h"
 #include "rock_neo/actor_kinds.h"
 #include "rock_neo/big_actor_kinds.h"
 #include "rock_neo/effect_kinds.h"
@@ -100,7 +101,7 @@ void Stage_area_enter(void) {
     PictureScratch_8010038C *scratch = (PictureScratch_8010038C *)0x1F800040;
     u8 width, height, u, v;
     s32 image;
-    s32 address = 0x8015C000;
+    s32 address = MEM_STAGE_IDX;
 
     areaPtr = &Game_area_no;
     Bg_init(Stage_area_bg_tbl[*areaPtr]);

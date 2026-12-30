@@ -1,4 +1,5 @@
 #include "common.h"
+#include "memory_map.h"
 #include "rock_neo/part_kinds.h"
 
 /* Keep these routines in link order. */
@@ -74,10 +75,10 @@ void Map_state_load(void) {
                 if (k + j != 0) {
                     switch ((bits >> (j * 2)) & 3) {
                     case 0:
-                        ((Flags_8003AD14 *)0x8015C006)[k + j].flags = 0;
+                        ((Flags_8003AD14 *)(MEM_STAGE_IDX + 6))[k + j].flags = 0;
                         break;
                     case 1:
-                        ((Flags_8003AD14 *)0x8015C006)[k + j].flags = 100;
+                        ((Flags_8003AD14 *)(MEM_STAGE_IDX + 6))[k + j].flags = 100;
                         if ((stage_no == 5 || stage_no == 6) && (*Map_block_models[k + j].model & 0xFFFF0000) == 0x81000000) {
                             Map_block_models[k + j].model = models[0][0][(*(u32 *)(Map_block_models[k + j].model[6] & 0xFFFFFF) >> 14) & 3];
                         } else {
@@ -85,7 +86,7 @@ void Map_state_load(void) {
                         }
                         break;
                     case 2:
-                        ((Flags_8003AD14 *)0x8015C006)[k + j].flags = 200;
+                        ((Flags_8003AD14 *)(MEM_STAGE_IDX + 6))[k + j].flags = 200;
                         if ((stage_no == 5 || stage_no == 6) && (*Map_block_models[k + j].model & 0xFFFF0000) == 0x81000000) {
                             Map_block_models[k + j].model = models[0][1][(*(u32 *)(Map_block_models[k + j].model[6] & 0xFFFFFF) >> 14) & 3];
                         } else {
@@ -509,7 +510,7 @@ void Map_repair_seven(u32 *paid, u32 total, u32 kind) {
     }
     i = 1;
     first = 1;
-    for (entry = (u32 **)0x8015C014; i < 0x800; i++, entry += 3) {
+    for (entry = (u32 **)(MEM_STAGE_IDX + 0x14); i < 0x800; i++, entry += 3) {
         if (*entry == 0) {
             break;
         }
@@ -597,7 +598,7 @@ void Map_repair_forfeit(u32 *paid, u32 kind) {
 
     i = 1;
     mask = 0xFFFF0000;
-    for (entry = (u8 *)0x8015C012; i < 0x800; i++, entry += 0xC) {
+    for (entry = (u8 *)(MEM_STAGE_IDX + 0x12); i < 0x800; i++, entry += 0xC) {
         if (*(u32 **)((BLOCK_LIFE *)entry)->model_header_ptr == 0) {
             break;
         }
@@ -622,7 +623,7 @@ void Map_ruin_count(u8 *count, u32 kind, u32 other) {
     *count = 0;
     i = 1;
     mask = 0xFFFF0000;
-    for (entry = (u8 *)0x8015C012; i < 0x800; i++, entry += 0xC) {
+    for (entry = (u8 *)(MEM_STAGE_IDX + 0x12); i < 0x800; i++, entry += 0xC) {
         if (*(u32 **)((BLOCK_LIFE *)entry)->model_header_ptr == 0) {
             break;
         }

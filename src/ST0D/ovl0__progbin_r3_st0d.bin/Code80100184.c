@@ -1,4 +1,5 @@
 #include "common.h"
+#include "memory_map.h"
 #include "rock_neo/actor_kinds.h"
 #include "rock_neo/big_actor_kinds.h"
 #include "rock_neo/effect_kinds.h"
@@ -129,7 +130,7 @@ void Stage_area_enter(void) {
     data = Map_area_grids[i].data;
     ((Flag_801001EC *)&Player_weapon_mode)->on = 0;
     tex = Stage_obj_list_tbl[i];
-    SLOT_801001EC->buffer = 0x8015C000;
+    SLOT_801001EC->buffer = MEM_STAGE_IDX;
     SLOT_801001EC->data = data;
     SLOT_801001EC->table = Stage_area_exit_tbl[i];
     ((void (*)(void *, s32))Obj_list_create)(tex, Area_change_pos_from_list);
@@ -5061,7 +5062,6 @@ void Actor12_particle_draw_fixed(PARTICLE_SPARK *particle, s32 color) {
 
 extern u8 Actor12_frame_u_tbl[];
 s32 *Sprite_queue_alloc();
-    s32 y;
 
 /* Particle drawing: queues a sprite whose 32-pixel picture is picked by the life left, darker the older
  * it is. */

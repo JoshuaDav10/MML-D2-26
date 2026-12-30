@@ -7,6 +7,10 @@ extern u8 *Moji_script_tbl[];
 extern s32 MojiTaskExec();
 
 extern s32 Debug_work[];
+/* Fields of Debug_work, named in config/names.us.txt */
+extern u16 Debug_work_pressed[]; /* 0x4 */
+extern u16 Debug_work_held[];    /* 0x6 */
+extern s8 Debug_work_state[];    /* 0x8 */
 extern void (*Debug_menu_state_tbl[])();
 
 /* Clears the first word of the debug menu's work; called on entering an area. What reads the word is unknown. */
@@ -19,15 +23,12 @@ void Debug_menu_reset(void) {
 void Debug_menu_run(void) {
     u16 pressed = Pad_pressed;
     u16 held = Pad_held;
-    s32 state = *(s8 *)0x800C4C18; /* Debug_work.x8 — raw address keeps the lb
-                                  independent of the call arg (no CSE) */
+    s32 state = Debug_work_state[0];
 
-    /* stores through the NEIGHBOR symbol (Scene_work = Debug_work+0x38):
-       symbol MEM pins the fn-table load below the stores (raw addresses
-       get hoisted past), and a symbol distinct from the Debug_work arg
-       defeats cc1's anchor-CSE (arg = store_addr - k). Bytes identical. */
-    ((u16 *)&Scene_work)[-26] = pressed; /* Debug_work.x4 */
-    ((u16 *)&Scene_work)[-25] = held; /* Debug_work.x6 */
+    /* Names of their own keep the compiler from working these addresses out from Debug_work,
+       which it passes to the routine below. The original does not do that either. */
+    Debug_work_pressed[0] = pressed;
+    Debug_work_held[0] = held;
     Debug_menu_state_tbl[state](Debug_work);
 }
 

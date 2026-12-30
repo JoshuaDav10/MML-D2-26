@@ -1,4 +1,5 @@
 #include "common.h"
+#include "memory_map.h"
 #include "rock_neo/actor_kinds.h"
 #include "rock_neo/big_actor_kinds.h"
 #include "rock_neo/effect_kinds.h"
@@ -97,7 +98,7 @@ void Stage_area_enter(void) {
     mapData = Map_area_grids[i].data;
     ((Flag_8010037C *)&Player_weapon_mode)->on = 1;
     placements = St07_area_obj_list_tbl[i];
-    SLOT_8010037C->buffer = 0x8015C000;
+    SLOT_8010037C->buffer = MEM_STAGE_IDX;
     SLOT_8010037C->data = mapData;
     SLOT_8010037C->table = Stage_area_exit_tbl[i];
     ((void (*)(void *, s32))Obj_list_create)(placements, *(s8 *)&Area_change_pos_from_list);
@@ -9564,8 +9565,8 @@ void Small_obj34_doors_spawn(u8 *unused) {
                                     ((void (*)(void *, void *))Obj_model_set)(object, &object->stage);
                                     object->side = props[n].parts[i] & 0xF;
                                     object->group = group;
-                                    pos = *(Vec16_801113A4 *)(0x8015C000 + cell * 12);
-                                    object->x = (((Vec16_801113A4 *)(0x8015C000 + cell * 12))->x + props[n].x) + Small_obj34_door_offset_tbl[object->side].x;
+                                    pos = *(Vec16_801113A4 *)(MEM_STAGE_IDX + cell * 12);
+                                    object->x = (((Vec16_801113A4 *)(MEM_STAGE_IDX + cell * 12))->x + props[n].x) + Small_obj34_door_offset_tbl[object->side].x;
                                     object->z = Small_obj34_door_offset_tbl[object->side].z + (Stage_map_block_z_tbl[cell][0] + props[n].z);
                                     object->y = Stage_map_block_y_tbl[cell][0] + props[n].y;
                                     object->matrix[0] = 0x1000;

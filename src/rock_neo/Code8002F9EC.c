@@ -1,4 +1,5 @@
 #include "common.h"
+#include "memory_map.h"
 
 void Obj_model_entry_set(void *, void *, void *);
 
@@ -8,5 +9,5 @@ void Obj_model_entry_set(void *, void *, void *);
    or above that address are kept by Obj_free_below_load_area. `variant` points at a byte the entry must
    match, or is 0 for any. */
 void Obj_model_set_extra(void *object, void *variant) {
-    Obj_model_entry_set(object, (void *)0x80190000, variant);
+    Obj_model_entry_set(object, (void *)MEM_STAGE_EBD2, variant);
 }

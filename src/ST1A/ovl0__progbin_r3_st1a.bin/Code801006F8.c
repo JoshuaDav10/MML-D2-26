@@ -1,4 +1,5 @@
 #include "common.h"
+#include "memory_map.h"
 #include "rock_neo/actor_kinds.h"
 #include "rock_neo/big_actor_kinds.h"
 #include "rock_neo/effect_kinds.h"
@@ -125,7 +126,7 @@ void Stage_area_enter(void) {
     PictureScratch *scratch = (PictureScratch *)0x1F800040;
     u8 width, height, u, v;
     s32 image;
-    s32 address = 0x8015C000;
+    s32 address = MEM_STAGE_IDX;
 
     areaPtr = &Game_area_no;
     Bg_init(Stage_area_bg_tbl[*areaPtr]);
@@ -2551,11 +2552,11 @@ void Scene45_cue_0_9(SCENE_WORK *scene) {
             pos[0] = -0xF9;
             pos[1] = -1;
             pos[2] = -0x12;
-            *(u16 *)(Map_cell_get((u16 *)pos) * 12 + 0x8015C000) -= 2;
+            *(u16 *)(Map_cell_get((u16 *)pos) * 12 + MEM_STAGE_IDX) -= 2;
             pos[0] = 0xF9;
             pos[1] = -1;
             pos[2] = -0x12;
-            *(u16 *)(Map_cell_get((u16 *)pos) * 12 + 0x8015C000) += 2;
+            *(u16 *)(Map_cell_get((u16 *)pos) * 12 + MEM_STAGE_IDX) += 2;
         } else {
             scene->cue_step = step + 1;
         }
@@ -2643,11 +2644,11 @@ void Scene45_cue_0_12(SCENE_WORK *scene) {
     pos[0] = -0xF9;
     pos[1] = -1;
     pos[2] = -0x12;
-    *(u16 *)(Map_cell_get((u16 *)pos) * 12 + 0x8015C000) += 3;
+    *(u16 *)(Map_cell_get((u16 *)pos) * 12 + MEM_STAGE_IDX) += 3;
     pos[0] = 0xF9;
     pos[1] = -1;
     pos[2] = -0x12;
-    *(u16 *)(Map_cell_get((u16 *)pos) * 12 + 0x8015C000) -= 3;
+    *(u16 *)(Map_cell_get((u16 *)pos) * 12 + MEM_STAGE_IDX) -= 3;
 }
 
 extern s32 Scene45_slot0_entry;
@@ -20015,8 +20016,8 @@ void Small_obj2F_doors_spawn(void) {
                                     ((void (*)(void *, void *))Obj_model_set)(object, &object->stage);
                                     object->side = props[n].parts[i] & 0xF;
                                     object->group = group;
-                                    pos = *(Vec16_80125E80 *)(0x8015C000 + cell * 12);
-                                    object->x = (((Vec16_80125E80 *)(0x8015C000 + cell * 12))->x + props[n].x) + Small_obj2F_offset_tbl[object->side].x;
+                                    pos = *(Vec16_80125E80 *)(MEM_STAGE_IDX + cell * 12);
+                                    object->x = (((Vec16_80125E80 *)(MEM_STAGE_IDX + cell * 12))->x + props[n].x) + Small_obj2F_offset_tbl[object->side].x;
                                     object->z = Small_obj2F_offset_tbl[object->side].z + (Stage_map_block_z_tbl[cell][0] + props[n].z);
                                     object->y = Stage_map_block_y_tbl[cell][0] + props[n].y;
                                     object->matrix[0] = 0x1000;

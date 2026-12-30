@@ -1,4 +1,5 @@
 #include "common.h"
+#include "memory_map.h"
 
 /* Keep these routines in link order. */
 /* Draws a disc and bands of textured quads around (x, y) whose texture is the frame buffer's own picture,
@@ -141,21 +142,21 @@ void Obj_draw_non_actors(void)
             Pl_model_draw(Player_work2, Player2_ot_tbl[*(u8 *)0x1F800000]);
         }
     }
-    *(s32 *)0x800D9BE4 = VSync(1);
+    *(s32 *)(MEM_DRAW_TIMES + 0x18) = VSync(1);
     Shot_draw_all();
-    Draw_time_shots = (VSync(1) - *(s32 *)0x800D9BE4) & 0xFFFF;
-    *(s32 *)0x800D9BE4 = VSync(1);
+    Draw_time_shots = (VSync(1) - *(s32 *)(MEM_DRAW_TIMES + 0x18)) & 0xFFFF;
+    *(s32 *)(MEM_DRAW_TIMES + 0x18) = VSync(1);
     Effect_draw_all();
-    Draw_time_effects = (VSync(1) - *(s32 *)0x800D9BE4) & 0xFFFF;
-    *(s32 *)0x800D9BE4 = VSync(1);
+    Draw_time_effects = (VSync(1) - *(s32 *)(MEM_DRAW_TIMES + 0x18)) & 0xFFFF;
+    *(s32 *)(MEM_DRAW_TIMES + 0x18) = VSync(1);
     Small_object_draw_all();
-    Draw_time_small_objs = (VSync(1) - *(s32 *)0x800D9BE4) & 0xFFFF;
-    *(s32 *)0x800D9BE4 = VSync(1);
+    Draw_time_small_objs = (VSync(1) - *(s32 *)(MEM_DRAW_TIMES + 0x18)) & 0xFFFF;
+    *(s32 *)(MEM_DRAW_TIMES + 0x18) = VSync(1);
     Shadow_queue_draw();
-    Draw_time_map_blocks = (VSync(1) - *(s32 *)0x800D9BE4) & 0xFFFF;
-    *(s32 *)0x800D9BE4 = VSync(1);
+    Draw_time_map_blocks = (VSync(1) - *(s32 *)(MEM_DRAW_TIMES + 0x18)) & 0xFFFF;
+    *(s32 *)(MEM_DRAW_TIMES + 0x18) = VSync(1);
     Prim_queue_draw();
-    Draw_time_map_scan = (VSync(1) - *(s32 *)0x800D9BE4) & 0xFFFF;
+    Draw_time_map_scan = (VSync(1) - *(s32 *)(MEM_DRAW_TIMES + 0x18)) & 0xFFFF;
 }
 
 /* The PS1 geometry unit, written as the SDK's inline macros do. */
@@ -1100,8 +1101,8 @@ void Actor_draw_all(void)
             }
         }
     } while (i);
-    Draw_time_big_actors = (VSync(1) - *(s32 *)0x800D9BE4) & 0xFFFF;
-    *(s32 *)0x800D9BE4 = VSync(1);
+    Draw_time_big_actors = (VSync(1) - *(s32 *)(MEM_DRAW_TIMES + 0x18)) & 0xFFFF;
+    *(s32 *)(MEM_DRAW_TIMES + 0x18) = VSync(1);
     i = 16;
     do {
         i -= 1;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "memory_map.h"
 #include "rock_neo/effect_kinds.h"
 #include "rock_neo/part_kinds.h"
 #include "rock_neo/actor_kinds.h"
@@ -629,22 +630,10 @@ void Sce_flag_on(s32 id);
 u8  *Actor_alloc(void);
 void Sce_actor_spawn_unslotted(u8 *p);
 extern u8 D_801151DC[];
-s16 x;
-s16 y;
-s16 z;
-s16 unk6;
 void Actor_free(void);
 s16  Angle_turn_step(s16 target, s16 current, s16 step);
-u16     x16;
 extern PL_WORK2 Player_work;
-s8      routine_0;
 extern GAME_WORK2 Game_work;
-s16 x0;
-s16 x4;
-s16 x6;
-s16 x8;
-s16 xC;
-s16 xE;
 extern s8 Talk_work[];
 s32  Camera_in_move(void);
 s32  Talk_start(void *, s32, s32, s32);
@@ -708,7 +697,7 @@ void Stage_area_enter(void) {
     PictureScratch *scratch = (PictureScratch *)0x1F800040;
     u8 width, height, u, v;
     s32 image;
-    s32 address = 0x8015C000;
+    s32 address = MEM_STAGE_IDX;
     PLAYER_WORK *player;
 
     ((void (*)(s32))Bg_init)(Stage_area_bg_tbl[*current]);

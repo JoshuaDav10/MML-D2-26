@@ -1,4 +1,5 @@
 #include "common.h"
+#include "memory_map.h"
 #include "rock_neo/part_kinds.h"
 
 /* Keep these routines in link order. */
@@ -70,7 +71,7 @@ void Map_scan_window(void) {
             }
         }
     }
-    func_8001782C(0x8015BC00, 0x8015BD00);
+    func_8001782C(MEM_MAP_SEEN, MEM_MAP_SEEN2);
     Map_floor_near_draw();
 }
 
@@ -236,7 +237,7 @@ void Map_scan_view(void) {
             }
         }
     }
-    func_8001782C(0x8015BC00, 0x8015BD00);
+    func_8001782C(MEM_MAP_SEEN, MEM_MAP_SEEN2);
     Map_floor_near_draw();
 }
 #undef ABS_80020BB4
@@ -452,9 +453,9 @@ void Map_cell_cull(s32 x, s32 z, s32 id, CellPos_80021834 *pos) {
                 Map_floor_draw(x, z, id & 0xFFFF);
             } else {
                 if (depth >= *(u16 *)0x1F800004) {
-                    ((u32 *)0x8015BC00)[id >> 5] |= 0x80000000 >> (id & 0x1F);
+                    ((u32 *)MEM_MAP_SEEN)[id >> 5] |= 0x80000000 >> (id & 0x1F);
                 } else {
-                    ((u32 *)0x8015BD00)[id >> 5] |= 0x80000000 >> (id & 0x1F);
+                    ((u32 *)MEM_MAP_SEEN2)[id >> 5] |= 0x80000000 >> (id & 0x1F);
                 }
             }
         }
@@ -540,7 +541,7 @@ void Map_floor_draw(s32 x, s32 z, s32 block) {
     if ((s32)(id << 24) < 0) {
         model = ((CellModel_8002196C *)(Map_model_list - 0x100))[(block >> 2) & 0x1F].model;
     } else {
-        model = (u8 *)0x80194000;
+        model = (u8 *)MEM_STAGE_STG;
     }
     gte_stlvnl(&view);
     depth = view.z;
@@ -949,7 +950,7 @@ void Map_floor_near_draw(void) {
         if ((s8)id < 0) {
             model = ((CellModel_800221E0 *)(Map_model_list - 0x100))[(entry >> 2) & 0x1F].model;
         } else {
-            model = (u8 *)0x80194000;
+            model = (u8 *)MEM_STAGE_STG;
         }
         model = model->near_faces;
         gte_stlvnl(&view);
@@ -1774,7 +1775,7 @@ void Map_fixed_model_draw(void *target, s32 distance, s32 pitch, s32 yaw) {
         *mode = 0;
         scratch->xy = 0;
         scratch->z = 0;
-        Map_model_draw_thru(0x801F6080, 0);
+        Map_model_draw_thru((MEM_MENU_STG + 0x80), 0);
         *mode = 1;
     }
 }
@@ -1918,7 +1919,7 @@ void Map_draw(void) {
         *(s32 *)0x1F8001BC = *(s32 *)0x1F8001C0 + 0x172;
         func_800176DC(&Draw_depth_shade_tbl, 0x1F800100, 1);
         func_800176DC(Map_far_limit_alt_tbl + 0xC, 0x1F800120, 1);
-        start = (s32 *)0x800D9BE4;
+        start = (s32 *)(MEM_DRAW_TIMES + 0x18);
         *start = VSync(1);
         Map_blocks_draw();
         Draw_time_map_blocks = (VSync(1) - *start) & 0xFFFF;
@@ -1936,23 +1937,23 @@ void Map_blocks_draw(void)
     default:
     case 0:
         *(u16 *)0x1F800004 = 0x400;
-        Map_block_list_draw(0x8015BC00, 0);
-        Map_block_list_draw(0x8015BD00, 1);
+        Map_block_list_draw(MEM_MAP_SEEN, 0);
+        Map_block_list_draw(MEM_MAP_SEEN2, 1);
         break;
     case 1:
         *(u16 *)0x1F800004 = 0;
-        Map_block_list_draw(0x8015BC00, 1);
-        Map_block_list_draw(0x8015BD00, 1);
+        Map_block_list_draw(MEM_MAP_SEEN, 1);
+        Map_block_list_draw(MEM_MAP_SEEN2, 1);
         break;
     case 2:
         *(u16 *)0x1F800004 = 0;
-        Map_block_list_draw_copy(0x8015BC00, 2);
-        Map_block_list_draw_copy(0x8015BD00, 2);
+        Map_block_list_draw_copy(MEM_MAP_SEEN, 2);
+        Map_block_list_draw_copy(MEM_MAP_SEEN2, 2);
         break;
     case 3:
         *(u16 *)0x1F800004 = 0;
-        Map_block_list_draw_copy(0x8015BC00, 3);
-        Map_block_list_draw_copy(0x8015BD00, 3);
+        Map_block_list_draw_copy(MEM_MAP_SEEN, 3);
+        Map_block_list_draw_copy(MEM_MAP_SEEN2, 3);
         break;
     }
 }

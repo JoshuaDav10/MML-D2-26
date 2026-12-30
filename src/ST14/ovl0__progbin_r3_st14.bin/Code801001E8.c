@@ -1,4 +1,5 @@
 #include "common.h"
+#include "memory_map.h"
 #include "rock_neo/actor_kinds.h"
 #include "rock_neo/big_actor_kinds.h"
 #include "rock_neo/effect_kinds.h"
@@ -88,7 +89,7 @@ void Stage_area_enter(void) {
     u8 v;
     s8 *stage = &Game_area_no;
     u32 image;
-    u32 address = 0x8015C000;
+    u32 address = MEM_STAGE_IDX;
     s32 handle;
 
     width = Map_area_grids[*stage].width;
@@ -2698,8 +2699,8 @@ void Small_obj2F_doors_spawn(void) {
                                     ((void (*)(void *, void *))Obj_model_set)(half, &half->stage);
                                     half->side = props[n].parts[i] & 0xF;
                                     half->group = pairNo;
-                                    pos = *(Vec16_80108B70 *)(0x8015C000 + cell * 12);
-                                    half->x = (((Vec16_80108B70 *)(0x8015C000 + cell * 12))->x + props[n].x) + Small_obj2F_offset_tbl[half->side].x;
+                                    pos = *(Vec16_80108B70 *)(MEM_STAGE_IDX + cell * 12);
+                                    half->x = (((Vec16_80108B70 *)(MEM_STAGE_IDX + cell * 12))->x + props[n].x) + Small_obj2F_offset_tbl[half->side].x;
                                     half->z = Small_obj2F_offset_tbl[half->side].z + (Stage_map_block_z_tbl[cell][0] + props[n].z);
                                     half->y = Stage_map_block_y_tbl[cell][0] + props[n].y;
                                     half->matrix[0] = 0x1000;

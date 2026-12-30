@@ -1,4 +1,5 @@
 #include "common.h"
+#include "memory_map.h"
 #include "rock_neo/part_kinds.h"
 
 /* Keep these routines in link order. */
@@ -46,7 +47,7 @@ void Map_break_damage(u16 block, u32 power) {
     u32 life;
     s32 left;
 
-    rec = &((Life_8003777C *)0x8015C006)[block];
+    rec = &((Life_8003777C *)(MEM_STAGE_IDX + 6))[block];
     life = rec->life;
     left = (life & 0xFFF) - (power >> (life >> 12));
     if (left <= 0) {
@@ -67,7 +68,7 @@ void Map_break_burst(u16 block) {
     Life_80037818 *rec;
     u32 life;
 
-    rec = &((Life_80037818 *)0x8015C006)[block];
+    rec = &((Life_80037818 *)(MEM_STAGE_IDX + 6))[block];
     life = rec->life;
     rec->life = 0;
     if ((life >> 12) == 0) {

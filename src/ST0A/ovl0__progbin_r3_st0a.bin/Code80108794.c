@@ -402,7 +402,6 @@ void Actor12_particle_draw_fixed(PARTICLE_SPARK *particle, s32 color) {
 
 extern u8 Actor12_frame_u_tbl[];
 s32 *Sprite_queue_alloc();
-    s32 y;
 
 /* Particle drawing: queues a sprite whose 32-pixel picture is picked by the life left, darker the older
  * it is. */

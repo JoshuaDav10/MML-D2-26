@@ -1,4 +1,5 @@
 #include "common.h"
+#include "memory_map.h"
 #include "rock_neo/player_work.h"
 #include "rock_neo/scene_work.h"
 
@@ -44,7 +45,7 @@ void Stage_area_enter(void) {
     PLAYER_WORK *player;
     u8 width, height, x, y;
     void *data;
-    u32 buffer = 0x8015C000;
+    u32 buffer = MEM_STAGE_IDX;
 
     Bg_init(Stage_area_bg_tbl[*area]);
     areaNo = *area;

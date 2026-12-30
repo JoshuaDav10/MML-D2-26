@@ -1,4 +1,5 @@
 #include "common.h"
+#include "memory_map.h"
 #include "rock_neo/effect_kinds.h"
 #include "rock_neo/eve_work_kinds.h"
 #include "rock_neo/obj_work.h"
@@ -77,7 +78,7 @@ extern Colour_8010011C Stage_block_look_tbl[];
 void Stage_area_enter(void) {
     s8 *area = &Game_area_no;
     s32 area_no = *area;
-    Picture_8010011C *pos = &((Picture_8010011C *)0x80164004)[area_no];
+    Picture_8010011C *pos = &((Picture_8010011C *)(MEM_STAGE_MDT + 4))[area_no];
     void *data;
     void *map;
 
@@ -91,7 +92,7 @@ void Stage_area_enter(void) {
     data = Map_area_grids[area_no].data;
     Player_weapon_mode[0] = 0;
     map = Stage_obj_list_tbl[*area];
-    SLOT_8010011C->buffer = 0x8015C000;
+    SLOT_8010011C->buffer = MEM_STAGE_IDX;
     SLOT_8010011C->data = data;
     SLOT_8010011C->table = Stage_area_exit_tbl[*area];
     Obj_list_create(map, *(s8 *)&Area_change_pos_from_list);

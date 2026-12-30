@@ -22,6 +22,7 @@ import hashlib
 import os, sys, json, yaml, struct, subprocess, shutil, glob, re
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "verify"))
+import addresses
 import stage_rodata
 
 VERSION = "us"
@@ -105,14 +106,12 @@ def list_o_files(parent_archive_file_name, chunk_file_name):
     return files
 
 def link_overlay(parent_archive_file_name, chunk_file_name, elf):
-    syms_arg = curated_syms_ld_arg(parent_archive_file_name, chunk_file_name)
+    curated_syms_ld_arg(parent_archive_file_name, chunk_file_name)
+    base = f"{parent_archive_file_name}.{chunk_file_name}"
+    addresses.names(base)
     cmd = (
-        f"{LD} -o {elf} -Map {BUILD_DIR}/{parent_archive_file_name}.{chunk_file_name}.map "
-        f"-T ./{parent_archive_file_name}.{chunk_file_name}.ld "
-        f"-T {CONFIG_DIR}/overlay/splat.{VERSION}.{parent_archive_file_name}/undefined_syms_auto.{VERSION}.{chunk_file_name}.txt "
-        f"-T {CONFIG_DIR}/overlay/splat.{VERSION}.{parent_archive_file_name}/undefined_funcs_auto.{VERSION}.{chunk_file_name}.txt "
-        f"{syms_arg}"
-        f"-T {BUILD_DIR}/generated.rock_neo.syms.txt --no-check-sections -nostdlib -s"
+        f"{LD} -o {elf} -Map {BUILD_DIR}/{base}.map "
+        f"-T ./{base}.ld -T {BUILD_DIR}/{base}.names.ld --no-check-sections -nostdlib"
     )
     run_cmd(cmd, f"ld {parent_archive_file_name}/{chunk_file_name}")
 
@@ -174,18 +173,18 @@ def build_hash_cache(parent_archive_file_name, chunk_file_name):
 
 def build_chunk(parent_archive_file_name, chunk_file_name):
     # Unmatched functions bring their jump tables with them. See tools/verify/stage_rodata.py.
-    stage_rodata.after_split(
-        f"{CONFIG_DIR}/overlay/splat.{VERSION}.{parent_archive_file_name}/{chunk_file_name}.yaml"
-    )
+    # Addresses in tables get their names. See tools/verify/addresses.py.
+    config = f"{CONFIG_DIR}/overlay/splat.{VERSION}.{parent_archive_file_name}/{chunk_file_name}.yaml"
+    stage_rodata.after_split(config)
+    addresses.after_split(config)
     elf = f"build/{parent_archive_file_name}.{chunk_file_name}.elf"
-    if os.path.exists(elf):
-        os.remove(elf)
     global src_files_hash_cache
     json_path = f"{BUILD_DIR}/{parent_archive_file_name}.{chunk_file_name}.src_hash.json"
     if os.path.exists(json_path):
         with open(json_path, "r") as f:
             src_files_hash_cache = json.load(f)
-    need_to_link = ("rock_neo.elf" not in src_files_hash_cache or src_files_hash_cache["rock_neo.elf"] != hashlib.sha256(open(f"{BUILD_DIR}/rock_neo.elf", "rb").read()).hexdigest())
+    # The linked file stays: the main program looks up functions in it (addresses.entries).
+    need_to_link = not os.path.exists(elf) or ("rock_neo.elf" not in src_files_hash_cache or src_files_hash_cache["rock_neo.elf"] != hashlib.sha256(open(f"{BUILD_DIR}/rock_neo.elf", "rb").read()).hexdigest())
     for o_file in list_o_files(parent_archive_file_name, chunk_file_name):
         s_file = o_file[:-2].replace(BUILD_DIR + "/", "")
         if s_file.endswith(".s") and (s_file not in src_files_hash_cache or src_files_hash_cache[s_file] != hashlib.sha256(open(s_file, "rb").read()).hexdigest()):

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "memory_map.h"
 #include "rock_neo/actor_kinds.h"
 #include "rock_neo/part_kinds.h"
 #include "rock_neo/player_work.h"
@@ -71,7 +72,7 @@ void Stage_area_enter(void) {
     PictureScratch *scratch = (PictureScratch *)0x1F800040;
     u8 width, height, u, v;
     s32 image;
-    s32 address = 0x8015C000;
+    s32 address = MEM_STAGE_IDX;
 
     width = Map_area_grids[areaNo].w;
     scratch->width = width;

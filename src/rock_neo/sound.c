@@ -1,4 +1,5 @@
 #include "common.h"
+#include "memory_map.h"
 #include "rock_neo/part_kinds.h"
 #include "rock_neo/player_work.h"
 
@@ -705,7 +706,7 @@ void Sound_effect_play(SOUND_REQUEST *request) {
 
     if (vab != -1) {
         u16 voice = entry->layers_voice & 0x1F;
-        VagAtr *tone = &((VagAtr (*)[0xC1])0x8014B820)[vab][(entry->tone_priority >> 4) + (entry->program & 0x7F) * 16];
+        VagAtr *tone = &((VagAtr (*)[0xC1])(MEM_SOUND_VAB + 0x820))[vab][(entry->tone_priority >> 4) + (entry->program & 0x7F) * 16];
         s32 layers = (entry->layers_voice & 0x60) >> 5;
         u16 vabId = *(u16 *)(Game_work + 0x1B8 + vab * 8);
 

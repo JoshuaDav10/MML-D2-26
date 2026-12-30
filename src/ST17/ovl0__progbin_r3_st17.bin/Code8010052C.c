@@ -1,4 +1,5 @@
 #include "common.h"
+#include "memory_map.h"
 #include "rock_neo/actor_kinds.h"
 #include "rock_neo/big_actor_kinds.h"
 #include "rock_neo/effect_kinds.h"
@@ -110,7 +111,7 @@ void Stage_area_enter(void) {
     mapData = Map_area_grids[i].data;
     ((Flag_8010037C *)&Player_weapon_mode)->on = 1;
     placements = St07_area_obj_list_tbl[i];
-    SLOT_8010037C->buffer = 0x8015C000;
+    SLOT_8010037C->buffer = MEM_STAGE_IDX;
     SLOT_8010037C->data = mapData;
     SLOT_8010037C->table = Stage_area_exit_tbl[i];
     ((void (*)(void *, s32))Obj_list_create)(placements, *(s8 *)&Area_change_pos_from_list);
@@ -1271,7 +1272,6 @@ void Actor12_particle_draw_fixed(PARTICLE_SPARK *particle, s32 color) {
 
 extern u8 Actor12_frame_u_tbl[];
 s32 *Sprite_queue_alloc();
-    s32 y;
 
 /* Particle drawing: queues a sprite whose 32-pixel picture is picked by the life left, darker the older
  * it is. */
@@ -3405,7 +3405,6 @@ void Big_actor03_spark_draw0(SPARK_PARTICLE *particle, s32 color) {
 }
 
 extern u8 Big_actor03_spark_u_tbl[];
-    s32 y;
 
 /* Particle drawing: queues a sprite whose 32-pixel picture is picked by the life left, darker the older
  * it is. */
@@ -3447,8 +3446,6 @@ void Big_actor03_spark_draw2(SPARK_PARTICLE *spark, s32 color) {
         prim[8] = 8;
     }
 }
-
-    s32 y;
 
 /* Particle drawing: queues a sprite whose 32-pixel picture is picked by the life left, darker the older
  * it is. */
@@ -11784,7 +11781,7 @@ void Eve_work1B_scroll(EVE_OBJ_WORK *actor) {
         start = &Eve_work1B_scroll_offset;
         if (*start == 0) {
             *start = -0x200;
-            z = (u16 *)0x8015C010;
+            z = (u16 *)(MEM_STAGE_IDX + 0x10);
         down:
             if (((s32 *)z)[1] != 0) {
                 *z -= 0x200;
@@ -11805,7 +11802,7 @@ void Eve_work1B_scroll(EVE_OBJ_WORK *actor) {
         }
         shift = offset;
         *shift += 0x40;
-        z = (u16 *)0x8015C010;
+        z = (u16 *)(MEM_STAGE_IDX + 0x10);
     up:
         if (((s32 *)z)[1] != 0) {
             if (*shift == limit) {
@@ -11829,7 +11826,7 @@ void Eve_work1B_scroll_undo(u8 *work) {
     extern u16 Eve_work1B_scroll_offset;
     void Close_EVE_WORK();
     u16 *shift = &Eve_work1B_scroll_offset;
-    Record_80116A64 *block = (Record_80116A64 *)0x8015C010;
+    Record_80116A64 *block = (Record_80116A64 *)(MEM_STAGE_IDX + 0x10);
 
 next:
     if (block->model != 0) {

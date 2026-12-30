@@ -1,4 +1,5 @@
 #include "common.h"
+#include "memory_map.h"
 #include "rock_neo/actor_kinds.h"
 #include "rock_neo/big_actor_kinds.h"
 #include "rock_neo/effect_kinds.h"
@@ -113,7 +114,7 @@ void Stage_area_enter(void) {
     s32 mode;
     PictureScratch *scratch = (PictureScratch *)0x1F800040;
     u8 width, height, u, v;
-    s32 address = 0x8015C000;
+    s32 address = MEM_STAGE_IDX;
 
     Bg_init(Stage_area_bg_tbl[*current]);
     area = *current;
@@ -5609,7 +5610,6 @@ void Actor12_particle_draw_fixed(PARTICLE_SPARK *particle, s32 color) {
 }
 
 extern u8 Actor12_frame_u_tbl[];
-    s32 y;
 
 /* Particle drawing: queues a sprite whose 32-pixel picture is picked by the life left, darker the older
  * it is. */

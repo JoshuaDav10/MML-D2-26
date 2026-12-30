@@ -224,9 +224,7 @@ void Game_play_step(GAME_WORK* gw) {
                 gw->step++;
                 player->control |= 0x40;
             }
-            /* 0x80098A58 is Moji_flag. The header's 8-byte array would be read through gp;
-               the original loads its address, as sub_scrn.c does. */
-        } else if (Scene_work == 0 && Screen_fade_state == 0 && !(*(u32*)0x80098A58 & 0xF000000) &&
+        } else if (Scene_work == 0 && Screen_fade_state == 0 && !(Moji_flag_far[0] & 0xF000000) &&
                    player->life >= 0 && (s8)player->control == 0 && player->mode == 1) {
             if ((Pad_pressed & 8) || Pad_type == 0xFF) {
                 *(s32*)&gw->routine_0 = 4;
@@ -431,8 +429,8 @@ void Game_support_step(GAME_WORK* gw) {
     void Sound_area_music_start();
     void Sound_fade_request();
     void Light_bake_fixed_model();
-    void func_801D8130();
-    s32 func_801D816C();
+    void Support_work_clear();
+    s32 Support_run();
 #define AREA_80016160 (*(u16*)&Game_work.stage_no)
     PL_WORK* player = &Player_work;
     s32 choice;
@@ -471,7 +469,7 @@ void Game_support_step(GAME_WORK* gw) {
         break;
     case 3:
         if (Cd_read_sync2() == 0) {
-            func_801D8130();
+            Support_work_clear();
             Light_bake_fixed_model();
             gw->step++;
         }
@@ -483,7 +481,7 @@ void Game_support_step(GAME_WORK* gw) {
         Screen_fade_start(1);
         gw->step++;
     case 5:
-        choice = func_801D816C();
+        choice = Support_run();
         if (choice != 0) {
             if (choice > 0) {
                 Cd_file_seek(0x17);

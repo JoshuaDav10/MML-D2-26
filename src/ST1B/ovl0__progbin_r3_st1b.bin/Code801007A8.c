@@ -1,4 +1,5 @@
 #include "common.h"
+#include "memory_map.h"
 #include "rock_neo/actor_kinds.h"
 #include "rock_neo/big_actor_kinds.h"
 #include "rock_neo/eve_work_kinds.h"
@@ -382,7 +383,7 @@ void Stage_area_enter(void) {
     PLAYER_WORK *player;
     u8 width, height, x, y;
     void *data;
-    u32 buffer = 0x8015C000;
+    u32 buffer = MEM_STAGE_IDX;
 
     ((void (*)(s32))Bg_init)(Stage_area_bg_tbl[*room]);
     i = *room;

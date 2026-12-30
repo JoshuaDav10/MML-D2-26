@@ -1,4 +1,5 @@
 #include "common.h"
+#include "memory_map.h"
 #include "rock_neo/part_kinds.h"
 #include "rock_neo/player_work.h"
 #include "auto_draft.h"
@@ -149,27 +150,27 @@ void Pl_pose_unpack(PLAYER_WORK *obj) {
     case 1:
     case 2:
     case 3:
-        main_table = 0x800DD604;
+        main_table = MEM_PL_POSES;
         break;
     case 4:
     case 5:
-        main_table = 0x800ED600;
+        main_table = MEM_PL_POSES_RIGHT;
         if (obj->weapon_right_no != 0) {
-            main_table = 0x800EF600;
+            main_table = MEM_PL_POSES_RIGHT_ARMED;
         }
         main_index -= 0x40;
         break;
     case 6:
     case 7:
-        main_table = 0x800F1600;
+        main_table = MEM_PL_POSES_LEFT;
         if (obj->weapon_left_no != 0) {
-            main_table = 0x800F3600;
+            main_table = MEM_PL_POSES_LEFT_ARMED;
         }
         main_index -= 0x60;
         break;
     case 8:
     default:
-        main_table = 0x800E9600;
+        main_table = MEM_PL_POSES_80;
         main_index -= 0x80;
         break;
     }
@@ -179,27 +180,27 @@ void Pl_pose_unpack(PLAYER_WORK *obj) {
     case 1:
     case 2:
     case 3:
-        second_table = 0x800DD604;
+        second_table = MEM_PL_POSES;
         break;
     case 4:
     case 5:
-        second_table = 0x800ED600;
+        second_table = MEM_PL_POSES_RIGHT;
         if (obj->weapon_right_no != 0) {
-            second_table = 0x800EF600;
+            second_table = MEM_PL_POSES_RIGHT_ARMED;
         }
         second_index -= 0x40;
         break;
     case 6:
     case 7:
-        second_table = 0x800F1600;
+        second_table = MEM_PL_POSES_LEFT;
         if (obj->weapon_left_no != 0) {
-            second_table = 0x800F3600;
+            second_table = MEM_PL_POSES_LEFT_ARMED;
         }
         second_index -= 0x60;
         break;
     case 8:
     default:
-        second_table = 0x800E9600;
+        second_table = MEM_PL_POSES_80;
         second_index -= 0x80;
         break;
     }

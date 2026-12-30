@@ -1,4 +1,5 @@
 #include "common.h"
+#include "memory_map.h"
 #include "rock_neo/big_actor_kinds.h"
 #include "rock_neo/effect_kinds.h"
 #include "rock_neo/obj_work.h"
@@ -82,7 +83,7 @@ void Stage_area_enter(void) {
     data = Map_area_grids[i].data;
     Player_weapon_mode[0] = 0;
     tex = Stage_obj_list_tbl[i];
-    STAGE_TEX_SLOT->buffer = 0x8015C000;
+    STAGE_TEX_SLOT->buffer = MEM_STAGE_IDX;
     STAGE_TEX_SLOT->data = data;
     STAGE_TEX_SLOT->table = Stage_area_exit_tbl[i];
     Obj_list_create(tex, *(s8 *)&Area_change_pos_from_list);

@@ -1,4 +1,5 @@
 #include "rock_neo.h"
+#include "memory_map.h"
 #include "rock_neo/player_work.h"
 #include "rock_neo/moji.h"
 #include "rock_neo/game.h"
@@ -139,7 +140,7 @@ u8 entry;
 
 /* MojiTaskExec for an entry of the script file at 0x80153000. */
 void MojiTaskExec2(s32 no, u8 entry) {
-    MojiTaskExec(no, (u8*)0x80153000, entry);
+    MojiTaskExec(no, (u8*)MEM_STAGE_MSG, entry);
 }
 
 /* Switches off all five text tasks, clears the shared text flags and stops the streamed sound if
