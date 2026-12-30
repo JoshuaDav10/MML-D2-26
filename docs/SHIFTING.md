@@ -61,6 +61,10 @@ The names in the data were given while the code was being worked out. One record
 names: a camera and its position, or the columns of a table. The code finds the second
 from the place of the first, so nothing may be put between them.
 
+One entry of a table can also have a name of its own. That happened with the wall lights of the first ruins: the second
+entry was pushed away from the first, and the walls blinked in wrong colors. So a name that is only used as a single value
+stays with the table in front of it. The data of Sony's library stays together as well.
+
 `./mml shift` finds these groups by reading the code, and lists them in
 `.mml/shift/together.txt`. The ones it cannot find are in `config/together.us.txt`.
 **Look there before you put a new variable between two old ones.** Adding it in
@@ -101,6 +105,10 @@ each direction. The linker stops when they no longer fit.
 
 **The console's own addresses**: its hardware, the scratchpad at `1F800000` and
 the BIOS.
+
+**The inside of Sony's library.** Its code was not rewritten for this and does not have to be. It comes from your
+disc and moves as one block. Only the addresses in it are filled in again, so that it finds the game, and its own data, at the
+new place. Never put anything between its instructions or into its data.
 
 **Data that is not C.** Text, pictures, models, maps and sound come from the original disc.
 

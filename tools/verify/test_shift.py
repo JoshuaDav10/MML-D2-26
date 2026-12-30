@@ -45,6 +45,7 @@ class Fake:
         self.start, self.end = CODE, CODE + 4 * len(self.words)
         self.code = CODE, DATA
         self.labels = {"Code": CODE, **labels}
+        self.pieces = {}
         self.relocations, self.values = collections.defaultdict(list), {}
         for i, c in enumerate(code):
             if isinstance(c, tuple):
@@ -108,7 +109,7 @@ class Groups(unittest.TestCase):
         p = Fake(code, **names)
         n.programs, n.inside, n.by_hand = {shift.MAIN: p}, {}, {}
         n.values, n.used = {shift.MAIN: p.values}, {shift.MAIN: set(names.values())}
-        n.reach = reach.Reach(n.programs, n.values, shift.MAIN)
+        n.reach, n.uses = reach.Reach(n.programs, n.values, shift.MAIN), {}
         return n.groups(shift.MAIN)
 
     def test_table_numbered_from_a_higher_number_is_free(self):
@@ -136,6 +137,49 @@ class Groups(unittest.TestCase):
 
     def test_place_just_before_a_name_is_joined(self):
         self.assertEqual(self.groups(-2), [[DATA + 8, DATA + 0x80]])
+
+    def joined(self, code, pointers=(), library=False, **names):
+        """The groups when the code uses the names and the words at `pointers` point to other data."""
+        p = Fake(code, **names)
+        for at in pointers:
+            p.relocations[at].append((shift.R_32, "Text", False, names["Text"]))
+            p.values[at] = names["Text"]
+        if library:
+            p.pieces = {("build/asm/rock_neo/psxsdk/code.s.o", ".text", 0): CODE}
+        with mock.patch.object(shift, "values", lambda q: q.values):
+            return shift.Neighbours({shift.MAIN: p}, ([], {}, {}), {}).groups(shift.MAIN)
+
+    def read(self, name):
+        return [(lui(2), name, 0), (i_type(LW, 2, 3), name, 0)]
+
+    def table(self, name):
+        return [(lui(1), name, 0), add(1, 1, 4), (i_type(LW, 1, 3), name, 0)]
+
+    def test_an_entry_of_a_table_with_its_own_name(self):
+        """The wall lights of ST00: a table, and its second entry read by name."""
+        code = [*self.table("Table"), *self.read("Entry")]
+        self.assertEqual(self.joined(code, Table=DATA, Entry=DATA + 4), [[DATA, DATA + 4]])
+
+    def test_two_single_values_are_free(self):
+        self.assertEqual(self.joined([*self.read("A"), *self.read("B")], A=DATA, B=DATA + 4), [])
+
+    def test_two_tables_of_numbers_are_free(self):
+        self.assertEqual(self.joined([*self.table("A"), *self.table("B")], A=DATA, B=DATA + 8), [])
+
+    def test_one_table_of_texts_with_two_names(self):
+        """The menu texts: entries of one long table are called by number, whatever their name."""
+        code = [*self.table("A"), *self.table("B"), *self.read("Text")]
+        names = {"A": DATA, "B": DATA + 4, "Text": DATA + 8}
+        self.assertEqual(self.joined(code, (DATA, DATA + 4), **names), [[DATA, DATA + 4]])
+
+    def test_a_list_counted_from_one(self):
+        """The item list of the menu: written by one name, read by another one byte before it."""
+        code = [*self.table("From_1"), *self.table("List")]
+        self.assertEqual(self.joined(code, From_1=DATA + 7, List=DATA + 8), [[DATA + 7, DATA + 8]])
+
+    def test_the_library_stays_together(self):
+        code = [*self.read("A"), *self.read("B")]
+        self.assertEqual(self.joined(code, library=True, A=DATA, B=DATA + 8), [[DATA, DATA + 8]])
 
 
 class Files(unittest.TestCase):

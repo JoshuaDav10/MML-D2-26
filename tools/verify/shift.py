@@ -36,6 +36,7 @@ TOGETHER = "config/together.us.txt"
 MAIN = addresses.MAIN
 R_32, R_26, R_HI, R_LO, R_GP = 2, 4, 5, 6, 7
 RANGES = [(addresses.MAIN_START, addresses.MAIN_END), *addresses.LIMITS.items()]
+LIBRARY = "psxsdk/code"  # the object with the code of Sony's library
 PLANS = ("start", "middle", "every")
 PAD_FUNCTION = 'void Shift_pad_%d(void) { __asm__ volatile(".space 8"); }\n'
 PAD_FUNCTION_SIZE = 16
@@ -338,6 +339,54 @@ def file_rows(main):
 # ---- making room ----------------------------------------------------------------------------------
 
 
+def uses(programs, found):
+    """{(program, address): how code and data use it}, for every place in the data.
+
+    one      read or written as a single value
+    index    a number that is only known in the running game was added to it: a table
+    address  its address is taken
+    word     a word in the data points to it
+    library  Sony's library uses it"""
+    how = collections.defaultdict(set)
+    for name, p in programs.items():
+        text, end = p.code
+        starts = set(p.labels.values())
+        library = min((at for (o, *_), at in p.pieces.items() if LIBRARY in o and text <= at < end), default=end)
+        summed, held = set(), {}  # registers with a sum in them, and with the address of a name
+        for at in range(text, end, 4):
+            word = p.word(at)
+            op, rs, rt, rd = word >> 26, word >> 21 & 31, word >> 16 & 31, word >> 11 & 31
+            if at in starts:
+                summed, held = set(), {}
+            if at in found[name] and op not in (2, 3, 15):
+                place = found[name][at]
+                key = name if place in p else MAIN, place
+                how[key].add("address" if op in (9, 13) else "index" if rs in summed else "one")
+                if at >= library:
+                    how[key].add("library")
+                if op < 40:
+                    summed.discard(rt)
+                    held.pop(rt, None)
+                if op in (9, 13):
+                    held[rt] = key
+            elif op == 0:
+                if word & 63 in (0x20, 0x21) and rs and rt:
+                    for r in (rs, rt):
+                        if r in held:
+                            how[held[r]].add("index")
+                    summed.add(rd)
+                else:
+                    summed.discard(rd)
+                held.pop(rd, None)
+            elif 8 <= op < 40:
+                summed.discard(rt)
+                held.pop(rt, None)
+        for at, place in found[name].items():
+            if not text <= at < end:
+                how[name if place in p else MAIN, place].add("word")
+    return how
+
+
 class Neighbours:
     """What has to stay together in the data of each program."""
 
@@ -353,7 +402,19 @@ class Neighbours:
             | {v for rows in p.relocations.values() for *_, v in rows}
             for n, p in programs.items()
         }
+        self.uses = uses(programs, self.values)
         self.used = {n: set().union(*(used[q] for q in self.seen_by(n))) for n in programs}
+
+    def points_to_data(self, name, start, end):
+        """Is everything from here to the next name a pointer to data?"""
+        p = self.programs[name]
+        if p.code[0] <= start < p.code[1] or start % 4 or end - start < 4:
+            return False
+        for at in range(start, end - 3, 4):
+            place = self.values[name].get(at)
+            if place is None or p.code[0] <= place < p.code[1]:
+                return False
+        return True
 
     def seen_by(self, name):
         """Stage and weapon programs use names of the main program, but not of each other."""
@@ -381,7 +442,28 @@ class Neighbours:
         found += self.reach.spans(name)
         # 3. Nothing uses the name, so whatever uses this place comes from the name before
         found += [(a, b) for a, b in zip(labels, labels[1:]) if b not in self.used[name] and b != p.code[0]]
-        # 4. The list
+        # 4. A table, and behind it a name that is only used as a single value. That can be one entry
+        # of the table with a name of its own. ST00's walls got wrong colors this way.
+        table = None
+        for a in labels:
+            how = self.uses.get((name, a), set())
+            if "index" in how:
+                table = a
+            elif how - {"one", "library"}:
+                table = None
+            elif table is not None and how:
+                found.append((table, a))
+        # 5. A table of pointers to data, and behind it another one. Texts and scripts jump by number
+        # through one long table whose parts have names of their own.
+        kinds = [self.points_to_data(name, a, b) for a, b in zip(labels, [*labels[1:], p.end])]
+        found += [(a, b) for a, b, x, y in zip(labels, labels[1:], kinds, kinds[1:]) if x and y]
+        # 6. The data of Sony's library. It comes from the disc in finished blocks, and where one
+        # block ends is not known.
+        found += [(a, b) for a, b in zip(labels, labels[1:]) if all("library" in self.uses.get((name, x), ()) for x in (a, b))]
+        # 7. Names closer than a word. One can be the other minus one entry, for a list that is counted
+        # from 1. The pause menu showed items nobody had this way.
+        found += [(a, b) for a, b in zip(labels, labels[1:]) if b - a < 4]
+        # 8. The list
         for first, last in self.by_hand.get(name, ()):
             if first not in p.labels or last not in p.labels:
                 raise ValueError(f"{TOGETHER}: {name} has no {first if first not in p.labels else last}")
