@@ -2,8 +2,12 @@
 
 This work builds on [ChrisNonyminus/mml1](https://github.com/ChrisNonyminus/mml1) and builds on my [previous attempt](https://github.com/JoshuaDav10/MML1x10).
 The goal is C source that compiles to the original bytes. The project still uses
-original assembly and disc data. Code and data still depend on fixed addresses.
+original assembly and disc data. Code and data can move: you can add to the C, and
+the rest follows ([how](docs/SHIFTING.md)).
 
+> **December 30, 2026: the code is shiftable.** A build with nearly everything moved
+> to a new place works on a real PlayStation. [What that means and how we know](docs/MILESTONES.md).
+>
 > **December 28, 2026: it runs on a real PlayStation.** The game built from this
 > C was burned to a CD-R and started on a US console.
 > [How we did it and how we know](docs/MILESTONES.md).

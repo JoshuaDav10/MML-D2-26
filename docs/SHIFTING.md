@@ -125,4 +125,5 @@ new place. Never put anything between its instructions or into its data.
   together. If that was a mistake in new code, it does not say so.
 - ST1A and ST05 are nearly full. There `every` can only try each 8th and each 2nd place
   in the data. In the other programs it tries all of them.
-- It does not play the game.
+- It does not play the game. A disc can pass every check here and still go wrong: ours did. Compare the running
+  games too, area by area: memory, picture and sound. [What we found that way](MILESTONES.md).
