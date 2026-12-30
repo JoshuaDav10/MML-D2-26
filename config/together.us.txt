@@ -14,3 +14,7 @@ rock_neo D_8008AF48 D_8008CAC8
 
 # One list of cues. The scene starts it again from the second name for the next place.
 ST06 Scene59_cue_tbl Scene59_cue_3_1_cue_tbl
+
+# The sine table of Sony's library is the last name. rsin and rcos also count from 0x800, 0x1000 and 0x1800
+# bytes before it, and those places have names of their own.
+rock_neo D_80090B48 D_80092348
