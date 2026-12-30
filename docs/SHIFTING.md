@@ -10,7 +10,7 @@ every address follows. With no change, the build is still the original, byte for
 ./mml disc --play
 ```
 
-Change the C first. Programs may grow. `./mml disc` fixes the disc's directory and
+Change the C first. You can add new functions and data. Programs may grow. `./mml disc` fixes the disc's directory and
 the game's own table of files by itself. A file that no longer fits its place on
 the disc moves to the end of the data track. That stage then loads about a second slower,
 because the drive has further to go.
@@ -18,6 +18,8 @@ because the drive has further to go.
 Change every copy when a program is on the disc more than once. These are the same
 program with different data files: ST03 and ST03B, ST04 and ST04B, ST0C, ST0CB and
 ST0CC, ST10 and ST10B, ST11 and ST11B, SUPPORT and SUPPORT2.
+
+`./mml verify` refuses new functions, because it only accepts the original game.
 
 ## Test it
 

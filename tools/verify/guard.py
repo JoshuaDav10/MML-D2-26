@@ -37,6 +37,7 @@ def gps():
 
 original = gps()
 targets = {}
+new = []  # a changed game may have functions that the original lacks; the exact check may not
 for f in sorted(P("src").rglob("*.c")):
     stage = f.parts[1] != "rock_neo"
     pp = output(["cpp", *flags("CPP_FLAGS", stage), str(f)])
@@ -51,6 +52,9 @@ for f in sorted(P("src").rglob("*.c")):
             (n, "reference in C block"),
         )
         path = P("asm", *f.parts[1:-1], "nonmatchings", f.stem, n + ".s")
+        if "--allow-new" in sys.argv[1:] and not path.exists():
+            new.append(n)
+            continue
         need(
             path.is_file()
             and path not in targets
@@ -59,6 +63,8 @@ for f in sorted(P("src").rglob("*.c")):
         )
         targets[path] = (f.parts[1], n)
 need(len(targets) > 0, "no C bodies")
+if new:
+    print("New functions, not in the original:", ", ".join(new), flush=True)
 for f in targets:
     f.write_text('.error "forbidden fallback to matched assembly"\n')
 # gprel scans comments too. Preserve names alone in a non-linked folder.

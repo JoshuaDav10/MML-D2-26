@@ -68,7 +68,7 @@ def main(jobs, disc=False):
     with ThreadPoolExecutor(jobs) as pool:
         list(pool.map(split, sorted(Path("config/overlay").glob("*/*.yaml"))))
     print("[3/5] Blocking assembly fallbacks for functions claimed as C", flush=True)
-    run([sys.executable, "tools/verify/guard.py"])
+    run([sys.executable, "tools/verify/guard.py", *(["--allow-new"] if disc else [])])
     print("[4/5] Rebuilding the main executable and 205 archives", flush=True)
     programs(jobs, not disc)
     if disc:

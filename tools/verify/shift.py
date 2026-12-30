@@ -27,8 +27,6 @@ import subprocess as sp
 import tempfile
 from pathlib import Path
 
-from elftools.elf.elffile import ELFFile
-
 import addresses
 import disc
 import reach
@@ -59,6 +57,7 @@ class Program:
     """A program linked with its relocations kept."""
 
     def __init__(self, elf, link_map, objects):
+        from elftools.elf.elffile import ELFFile  # here, so that ./mml setup starts without it
         e = ELFFile(elf)
         sections = list(e.iter_sections())
         table = list(e.get_section_by_name(".symtab").iter_symbols())

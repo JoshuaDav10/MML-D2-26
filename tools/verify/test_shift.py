@@ -1,5 +1,7 @@
 """The shift test's own rules, on small made-up programs. No game file is needed."""
 
+import sys
+import subprocess
 import collections
 import struct
 import tempfile
@@ -153,6 +155,16 @@ class Files(unittest.TestCase):
         path.write_text("rock_neo OnlyOne\n")
         with self.assertRaisesRegex(ValueError, "line 1"):
             shift.read_together(path)
+
+
+
+class Setup(unittest.TestCase):
+    def test_the_command_starts_before_the_packages_are_installed(self):
+        """./mml setup installs them, so it has to start without them."""
+        cli = Path(__file__).resolve().with_name("cli.py")
+        # -S leaves out installed packages.
+        done = subprocess.run([sys.executable, "-S", "-B", str(cli), "--help"], capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
 
 
 if __name__ == "__main__":
