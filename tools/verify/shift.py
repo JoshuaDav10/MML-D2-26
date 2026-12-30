@@ -347,11 +347,14 @@ class Neighbours:
         self.values = {n: values(p) for n, p in programs.items()}
         self.reach = reach.Reach(programs, self.values, MAIN)
         # Splat also puts a name where a table numbered from a higher number would begin. That is in
-        # the middle of something else, and nothing uses it.
-        self.used = {
-            v for n, p in programs.items() for at, v in self.values[n].items() if p.relocations[at][0][3] - v < HIGHER
+        # the middle of something else, and nothing uses it. The programs of the stages have the
+        # same addresses, so what one of them uses says nothing about another.
+        used = {
+            n: {v for at, v in self.values[n].items() if p.relocations[at][0][3] - v < HIGHER}
+            | {v for rows in p.relocations.values() for *_, v in rows}
+            for n, p in programs.items()
         }
-        self.used |= {v for p in programs.values() for rows in p.relocations.values() for *_, v in rows}
+        self.used = {n: set().union(*(used[q] for q in self.seen_by(n))) for n in programs}
 
     def seen_by(self, name):
         """Stage and weapon programs use names of the main program, but not of each other."""
@@ -378,7 +381,7 @@ class Neighbours:
         # 2. Code holds the address of a name and goes on from there
         found += self.reach.spans(name)
         # 3. Nothing uses the name, so whatever uses this place comes from the name before
-        found += [(a, b) for a, b in zip(labels, labels[1:]) if b not in self.used]
+        found += [(a, b) for a, b in zip(labels, labels[1:]) if b not in self.used[name] and b != p.code[0]]
         # 4. The list
         for first, last in self.by_hand.get(name, ()):
             if first not in p.labels or last not in p.labels:

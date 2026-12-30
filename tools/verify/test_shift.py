@@ -105,7 +105,7 @@ class Groups(unittest.TestCase):
         n = shift.Neighbours.__new__(shift.Neighbours)
         p = Fake(code, **names)
         n.programs, n.inside, n.by_hand = {shift.MAIN: p}, {}, {}
-        n.values, n.used = {shift.MAIN: p.values}, set(names.values())
+        n.values, n.used = {shift.MAIN: p.values}, {shift.MAIN: set(names.values())}
         n.reach = reach.Reach(n.programs, n.values, shift.MAIN)
         return n.groups(shift.MAIN)
 
@@ -119,8 +119,18 @@ class Groups(unittest.TestCase):
         n = shift.Neighbours.__new__(shift.Neighbours)
         with mock.patch.object(shift, "values", lambda q: q.values):
             n.__init__({shift.MAIN: p}, ([], {}, {}), {})
-        self.assertNotIn(DATA + 8, n.used)
+        self.assertNotIn(DATA + 8, n.used[shift.MAIN])
         self.assertEqual(n.groups(shift.MAIN), [[DATA, DATA + 8]])
+
+    def test_a_name_used_by_another_stage_only_is_joined(self):
+        names = {"List": DATA, "Middle": DATA + 8}
+        one = Fake([(lui(2), "List", 0), (i_type(ADDIU, 2, 2), "List", 0)], **names)
+        two = Fake([(lui(2), "Other", 0), (i_type(ADDIU, 2, 2), "Other", 0)], Other=DATA + 8)
+        main = Fake([], Main=DATA)
+        with mock.patch.object(shift, "values", lambda p: p.values):
+            n = shift.Neighbours({shift.MAIN: main, "ST00": one, "ST09": two}, ([], {}, set()), {})
+        self.assertIn((DATA, DATA + 8), n.spans("ST00"))
+        self.assertNotIn(DATA + 8, n.used["ST00"])
 
     def test_place_just_before_a_name_is_joined(self):
         self.assertEqual(self.groups(-2), [[DATA + 8, DATA + 0x80]])

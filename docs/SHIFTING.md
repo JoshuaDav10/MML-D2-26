@@ -107,4 +107,6 @@ the BIOS.
   where a loop ends. Playing shows that. This is why the shifted games are played too.
 - When code reaches from one name into the next, it takes the two for one record and keeps them
   together. If that was a mistake in new code, it does not say so.
+- ST1A and ST05 are nearly full. There `every` can only try each 8th and each 2nd place
+  in the data. In the other programs it tries all of them.
 - It does not play the game.
