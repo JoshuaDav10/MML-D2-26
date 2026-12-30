@@ -82,7 +82,6 @@ rock_neo,D_800DC300,Pl_anim_steps_right_bare_tbl,Step lists of player animations
 rock_neo,D_800DC780,Pl_anim_steps_right_armed_tbl,Step lists of player animations 0x40 to 0x5F with a right arm weapon; indexed by the full number,yes
 rock_neo,D_800DCB80,Pl_anim_steps_left_bare_tbl,Step lists of player animations 0x60 to 0x7F without a left arm weapon; indexed by the full number,yes
 rock_neo,D_800DD000,Pl_anim_steps_left_armed_tbl,Step lists of player animations 0x60 to 0x7F with a left arm weapon; indexed by the full number,yes
-rock_neo,D_8008F168,Palette_buf_row_base,Palette_buf less 240 rows of 256 colours so that it can be indexed by the palette row from 240 on,yes
 rock_neo,D_80098A00,Sce_area_word2,Third word of the group at Sce_area_work; only cleared,guess
 rock_neo,D_800C0C34,Pad_vibrate_bytes,Offset 0x34 of Pad_work; two bytes 1 and 0x40 set once; perhaps the old vibration command; never read,guess
 rock_neo,D_800C0D9C,Pad2_vibrate_bytes,Offset 0x34 of Pad2_work; two bytes 1 and 0x40 set once; perhaps the old vibration command; never read,guess

@@ -93,6 +93,20 @@ class Reaches(unittest.TestCase):
         ]
         self.assertEqual(spans(code, **self.NAMES), [(DATA, DATA + 16)])
 
+    def test_reads_on_after_a_jump(self):
+        """The smoke of ST03's ship: the address of the last row is made at a jump to shared code."""
+        jump = 2 << 26 | (CODE + 4 * 6 & 0xFFFFFFF) >> 2
+        code = [
+            (lui(2), "A", 0),
+            (i_type(ADDIU, 2, 2), "A", 0),
+            jump,
+            i_type(ADDIU, 2, 4, 8),
+            (lui(4), "C", 0),
+            (i_type(ADDIU, 4, 4), "C", 0),
+            i_type(LW, 4, 3, 4),
+        ]
+        self.assertIn((DATA, DATA + 8), spans(code, **self.NAMES))
+
     def test_columns_of_a_table_with_wide_rows(self):
         def read(by):
             return [sll(4, 4, by), (lui(1), "A", 0), add(1, 1, 4), (i_type(LW, 1, 3), "A", 0)]

@@ -2618,7 +2618,6 @@ Weapon4_arm_end_frame = 0x80089AB6;
 Weapon7_arm_end_frame = 0x80089ADA;
 Vending_drink_msg_script = 0x8008CE00;
 Life_restore_done_msg_script = 0x8008CE3C;
-Palette_buf_row_base = 0x8008F168;
 Talk_text_slot = 0x800987B4;
 Sce_area_done_mark = 0x800989FD;
 Sce_area_word2 = 0x80098A00;

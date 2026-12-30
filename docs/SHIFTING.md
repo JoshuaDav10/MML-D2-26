@@ -114,6 +114,9 @@ new place. Never put anything between its instructions or into its data.
 
 ## What the test cannot see
 
+- It cannot see a name that stands for a place *before* a table, for rows that are numbered from 240, say. Such a
+  name moves with whatever happens to be at that place. Write `Table - 240 * ROW` instead. One such name made the
+  game write over the colors of the walls (`Palette_dim_set`).
 - It cannot know that two names belong together when only the running game shows
   where a loop ends. Playing shows that. This is why the shifted games are played too.
 - When code reaches from one name into the next, it takes the two for one record and keeps them

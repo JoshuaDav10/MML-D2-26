@@ -6,8 +6,8 @@ there, so they have to stay neighbours. This file follows such an address throug
 into the functions that it is passed to, and collects every place that is read or written.
 
 It reads each function from top to bottom, and the body of a loop that counts to a known number a
-second time as in its last round. It does not follow other branches. That can join too much, which
-only means that ./mml shift leaves a place alone. What it cannot see is a loop with an end that is
+second time as in its last round. Where a jump leads forward it also reads on from there, up to the
+next jump that is always taken. That can join too much, which only means that ./mml shift leaves a place alone. What it cannot see is a loop with an end that is
 only known while the game runs. config/together.us.txt has what playing has shown."""
 
 import bisect
@@ -204,6 +204,7 @@ class Reach:
         starts, me = self.starts[name], (name, start)
         end = starts[index + 1] if index + 1 < len(starts) else self.programs[name].code[1]
         before = [len(s) for s in self.arguments[me]]
+        self.jumped = set()  # (place, what the registers held) that was read after a jump
         self.block(me, start, end, {r: (None, i, 0) for i, r in enumerate(ARGUMENTS)}, 0)
         return [len(s) for s in self.arguments[me]] != before
 
@@ -211,12 +212,12 @@ class Reach:
         """Read some code. registers: what they hold at its start, changed as the code goes on."""
         p = self.programs[me[0]]
         entered = {}  # what the registers held at each place, for the loops
-        target = loop = None  # of a call or a loop, whose delay slot comes first
+        target = loop = ahead = None  # of a call, a loop or a jump, whose delay slot comes first
         for at in range(start, end, 4):
             entered[at] = dict(registers)
             word = p.word(at)
-            op, now, again = word >> 26, target, loop
-            target = loop = None
+            op, now, again, then = word >> 26, target, loop, ahead
+            target = loop = ahead = None
             if op in (2, 3) or op == 0 and word & 63 == 9:
                 target = self.values[me[0]].get(at, NUMBER)
                 through = registers.get(word >> 21 & 31) if op == 0 else None
@@ -224,13 +225,34 @@ class Reach:
                     target = through[1]
             elif op in (1, 4, 5, 6, 7) and at not in p.relocations and signed(word & 0xFFFF) < 0:
                 loop = at + 4 + 4 * signed(word & 0xFFFF)
+            if op == 2:
+                ahead = at & 0xF0000000 | (word & 0x3FFFFFF) << 2
+            elif op in (1, 4, 5, 6, 7):
+                ahead = at + 4 + 4 * signed(word & 0xFFFF)
             self.step(me, p, at, word, registers)
+            if then is not None and at < then < end and depth < 3:
+                self.jump(me, then, end, registers, depth)
             if now is not None:
                 self.call(me, registers, now)
             if again is not None and again in entered and depth < 3:
                 last = self.last_round(p, again, at, entered[again])
                 if last:
                     self.block(me, again, at + 4, last, depth + 1)
+
+    def jump(self, me, start, end, registers, depth):
+        """Read on where a jump leads, with what the registers hold at the jump."""
+        held = {r: v for r, v in registers.items() if v and v[0] != NUMBER}
+        key = start, frozenset(held.items())
+        if not held or key in self.jumped:
+            return
+        self.jumped.add(key)
+        p = self.programs[me[0]]
+        for at in range(start, end, 4):
+            word = p.word(at)
+            if word >> 26 == 2 or word >> 26 == 0 and word & 63 == 8:
+                end = min(end, at + 8)
+                break
+        self.block(me, start, end, dict(registers), depth + 1)
 
     def last_round(self, p, start, end, registers):
         """What the registers hold at the start of the last round of a loop, if that is known.

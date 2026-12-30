@@ -81,7 +81,9 @@ void Palette_dim_set(void)
     typedef struct { u16 x; u16 y; } Row_800179FC;
     extern u8 Game_work[];
     extern Row_800179FC Palette_dim_pos_tbl[];
-    extern u16 Palette_buf_row_base[];
+    extern u16 Palette_buf[];
+/* The rows are numbered as in video memory, where the palettes begin at row 240. */
+#define PALETTE_ROWS (Palette_buf - 240 * 256)
     u32 i;
     u32 col;
     u32 level = ((GAME_DATA *)Game_work)->deeds_meter;
@@ -90,7 +92,7 @@ void Palette_dim_set(void)
 
     for (i = 0; i < 2; i++) {
         for (col = 0; col < 0x80; col++) {
-            color = Palette_buf_row_base[(Palette_dim_pos_tbl[i].y << 8) + (col + Palette_dim_pos_tbl[i].x)];
+            color = PALETTE_ROWS[(Palette_dim_pos_tbl[i].y << 8) + (col + Palette_dim_pos_tbl[i].x)];
             r = color & 0x1F;
             g = (color >> 5) & 0x1F;
             b = (color >> 10) & 0x1F;
@@ -116,10 +118,11 @@ void Palette_dim_set(void)
                 }
                 color = stp | (b << 10) | (g << 5) | r;
             }
-            (Palette_buf_row_base + 0x2000)[(Palette_dim_pos_tbl[i].y << 8) + (col + Palette_dim_pos_tbl[i].x)] = color;
+            (PALETTE_ROWS + 0x2000)[(Palette_dim_pos_tbl[i].y << 8) + (col + Palette_dim_pos_tbl[i].x)] = color;
         }
     }
 }
+#undef PALETTE_ROWS
 
 /* Called every frame: while Screen_fade_cover says the screen is covered, gives the
  * full-screen tile the fade's level as its grey and links the tile and its draw
