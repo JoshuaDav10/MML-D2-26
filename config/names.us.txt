@@ -55,6 +55,14 @@ top Body_draw_pool_b_end
 entry Support_work_clear SUPPORT/Support_work_clear 801D8130
 entry Support_run SUPPORT/Support_run 801D816C
 
+# Called for one event of Eve's stage. No other stage program has a function at that address.
+entry func_80101D94 ST18/Eve_work0B_spawn 80101D94
+
 # Calls to these are in unused stage code. In the original they point past the end of the program.
 dead func_8010D400
 dead func_8010D9F8
+
+# ST03 has a copy of an actor of ST05. One of its actions reads variables of ST05, which is not
+# loaded then. In the original game these are addresses behind the end of ST03, where nothing is.
+dead Actor00_throw_target_tbl
+dead Actor00_thrown_shot_ptr

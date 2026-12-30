@@ -307,6 +307,8 @@ rock_neo 80089A74 Pickup_main
 rock_neo 80089A78 Effect88_main
 rock_neo 80089A7C Pl_dash_lines_main
 rock_neo 80089A80 Effect8A_main
+rock_neo 8008D144 SUPPORT/Support_menu_work
+rock_neo 8008D148 SUPPORT/Support_script_exit_code
 rock_neo 8008D16C D_8008B304+0x21
 rock_neo 8008D170 D_8008B304+0x42
 rock_neo 8008D174 D_8008B358+0xF
@@ -635,3 +637,13 @@ ST1B 8010D1E0 Area_routine_empty x9
 ST1C 80103C8C D_80103C7C x14
 ST1D 80114A10 Area_routine_empty x6
 ST1E 801043F0 Area_routine_empty x7
+
+# Small_obj00_zone_tbl has a row for each stage. In these rows the address belongs to another stage's
+# program, and there happens to be something at the same address in this one.
+ST00 8011C8BC =
+ST14 8011546C =
+ST14 80115494 =
+ST1A 80133204 =
+ST1D 80114F30 =
+ST1D 80114F7C =
+ST1D 80114F80 =

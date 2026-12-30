@@ -1,6 +1,5 @@
 """The disc command, on a small made-up disc. No game file is needed."""
 
-import json
 import struct
 import tempfile
 import unittest
@@ -22,13 +21,15 @@ def entry(name, start, size, folder=False):
     return bytes([len(row) + 1]) + row
 
 
-def small_disc(path):
-    """Sectors: 16 directory record, 17 top folder, 18 a sub folder, 19 and 20 A.BIN, 21 B.BIN."""
+def small_disc(path, main=None):
+    """Sectors: 16 directory record, 17 top folder, 18 a sub folder, 19 and 20 A.BIN, 21 B.BIN, 22 main."""
     top = b"\1CD001\1".ljust(156, b"\0") + entry(b"\0", 17, 2048, True)
     root = entry(b"\0", 17, 2048, True) + entry(b"\1", 17, 2048, True)
     root += entry(b"A.BIN;1", 19, 3000) + entry(b"SUB", 18, 2048, True)
-    data = {16: top, 17: root, 18: entry(b"B.BIN;1", 21, 100), 19: b"a" * 2048, 20: b"a" * 952, 21: b"b" * 100}
-    path.write_bytes(b"".join(sector(n, data.get(n, b"")) for n in range(22)))
+    if main:
+        root += entry(disc.MAIN.encode() + b";1", 22, len(main))
+    data = {22: main or b"", 16: top, 17: root, 18: entry(b"B.BIN;1", 21, 100), 19: b"a" * 2048, 20: b"a" * 952, 21: b"b" * 100}
+    path.write_bytes(b"".join(sector(n, data.get(n, b"")) for n in range(23 if main else 22)))
     return path
 
 
@@ -61,26 +62,38 @@ class Disc(unittest.TestCase):
         s = out[20 * disc.RAW : 21 * disc.RAW]
         self.assertEqual(disc.seal(s), s)
 
-    def test_size_must_stay(self):
-        with self.assertRaisesRegex(ValueError, "size has to stay"):
+    def grow(self, new):
+        """Write a.bin's new content on a disc whose main program has a table of both files at 4."""
+        path = small_disc(self.t / "grown.bin", b"MAIN" + struct.pack("<9I", 19, 3000, 7, 21, 100, 8, 22, 40, 9))
+        built = {disc.MAIN: path.read_bytes()[22 * disc.RAW + 24 :][:40], "A.BIN": new}
+        disc.write(path, None, built, self.t / "out", 4)
+        return path.read_bytes(), self.t / "out/mml.bin"
+
+    def test_grown_file_moves_to_the_end(self):
+        new = b"n" * 5000
+        old, path = self.grow(new)
+        with path.open("rb") as f:
+            where = disc.files(f)
+            self.assertEqual(where["A.BIN"], (23, 5000))
+            self.assertEqual(where["SUB/B.BIN"], (21, 100))
+            self.assertEqual(disc.payload(f, *where["A.BIN"]), new)
+            table = disc.payload(f, *where[disc.MAIN])[4:]
+        self.assertEqual(struct.unpack("<9I", table), (23, 5000, 7, 21, 100, 8, 22, 40, 9))
+        out = path.read_bytes()
+        self.assertEqual(len(out), len(old) + 3 * disc.RAW)
+        for n in range(23, 26):
+            s = out[n * disc.RAW : (n + 1) * disc.RAW]
+            self.assertEqual(disc.seal(s), s)
+
+    def test_small_growth_stays_in_its_place(self):
+        _, path = self.grow(b"n" * 4000)
+        with path.open("rb") as f:
+            self.assertEqual(disc.files(f)["A.BIN"], (19, 4000))
+
+    def test_growth_needs_the_file_table(self):
+        with self.assertRaisesRegex(ValueError, "file table is not known"):
             disc.write(self.track, None, {"A.BIN": b"a" * 3001}, self.t / "out")
         self.assertFalse((self.t / "out/mml.bin").exists())
-        self.assertFalse((self.t / "out/mml.bin.part").exists())
-
-    def test_grown_program_is_refused(self):
-        config = self.t / "config/splat.us.ST00"
-        config.mkdir(parents=True)
-        (config / "build.json").write_text(json.dumps({"overlays": [["prog.bin", 0, 0, 64, 0]]}))
-        code = self.t / "src/ST00/prog.bin/Code.c"
-        code.parent.mkdir(parents=True)
-        code.touch()
-        built = self.t / "ST00.prog.bin.elf.bin"
-        for size in (60, 64):
-            built.write_bytes(bytes(disc.DATA + size))
-            disc.check_fit(self.t, self.t / "config", self.t / "src")
-        built.write_bytes(bytes(disc.DATA + 68))
-        with self.assertRaisesRegex(ValueError, r"ST00 prog.bin: \+4 bytes"):
-            disc.check_fit(self.t, self.t / "config", self.t / "src")
 
     def test_music_track(self):
         self.assertNotIn("AUDIO", disc.cue("mml.bin", None))

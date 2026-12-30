@@ -163,6 +163,8 @@ def get_src_files_hash(parent_archive_file_name, chunk_file_name):
     for src_file in src_files:
         with open(src_file, "rb") as f:
             src_files_hash_cache[src_file] = hashlib.sha256(f.read()).hexdigest()
+    script = f"{parent_archive_file_name}.{chunk_file_name}.ld"
+    src_files_hash_cache[script] = hashlib.sha256(open(script, "rb").read()).hexdigest()
     src_files_hash_cache["rock_neo.elf"] = hashlib.sha256(open(f"{BUILD_DIR}/rock_neo.elf", "rb").read()).hexdigest()
 
 def build_hash_cache(parent_archive_file_name, chunk_file_name):
@@ -185,6 +187,9 @@ def build_chunk(parent_archive_file_name, chunk_file_name):
             src_files_hash_cache = json.load(f)
     # The linked file stays: the main program looks up functions in it (addresses.entries).
     need_to_link = not os.path.exists(elf) or ("rock_neo.elf" not in src_files_hash_cache or src_files_hash_cache["rock_neo.elf"] != hashlib.sha256(open(f"{BUILD_DIR}/rock_neo.elf", "rb").read()).hexdigest())
+    script = f"{parent_archive_file_name}.{chunk_file_name}.ld"
+    if src_files_hash_cache.get(script) != hashlib.sha256(open(script, "rb").read()).hexdigest():
+        need_to_link = True
     for o_file in list_o_files(parent_archive_file_name, chunk_file_name):
         s_file = o_file[:-2].replace(BUILD_DIR + "/", "")
         if s_file.endswith(".s") and (s_file not in src_files_hash_cache or src_files_hash_cache[s_file] != hashlib.sha256(open(s_file, "rb").read()).hexdigest()):
@@ -270,12 +275,14 @@ def build_overlay(parent_archive_filename):
         # TEMP: instead of rebuilding entire bin files, let's just take the existing bin file and emplace the progbins into them (for now)
         shutil.copyfile(f"disks/{VERSION}/CDDATA/DAT/{parent_archive_filename}.BIN", f"{BUILD_DIR}/{parent_archive_filename}.BIN")
         archive_bytes = bytearray(open(f"{BUILD_DIR}/{parent_archive_filename}.BIN", "rb").read())
+        built = {}
         for chunk_file_name, chunk_offset, chunk_type, chunk_size, unk in chunk_file_names:
             if not os.path.exists(f"config/overlay/splat.{VERSION}.{parent_archive_filename}/{chunk_file_name}.yaml"):
                 continue
             elf_bin = f"{BUILD_DIR}/{parent_archive_filename}.{chunk_file_name}.elf.bin"
             with open(elf_bin, "rb") as chunk:
-                archive_bytes[chunk_offset: chunk_offset + os.path.getsize(elf_bin)] = chunk.read()
+                built[chunk_offset] = chunk.read()
+        addresses.fill_archive(archive_bytes, built)
         with open(f"{BUILD_DIR}/{parent_archive_filename}.BIN", "wb") as f:
             f.write(archive_bytes)
         build_log.write(f"build/{parent_archive_filename}.BIN\n")

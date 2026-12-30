@@ -6,9 +6,9 @@
     ./mml disc --burn     the same, then write the CD-R
 
 The image starts as a copy of your own Track 1. Each file we build is written over the original at
-the same place, so nothing else on the disc moves. That matters: the main program holds a fixed
-table of where every file starts (Cd_file_tbl). For the same reason a file must keep its size, and
-a program that no longer fits its place is refused.
+the same place, so nothing else on the disc moves. An archive that grew past its place goes to the
+end of the track instead, and the disc's directory and the main program's table of files
+(Cd_file_tbl) are changed to say so.
 
 With no change to the C the result is the original disc, byte for byte, and the command says so.
 Uncommitted changes are built too. The image holds the game: never share it or put it in Git."""
@@ -22,6 +22,8 @@ import struct
 import subprocess as sp
 import tempfile
 from pathlib import Path
+
+import addresses
 
 RAW = 2352  # bytes of a sector in the image
 DATA = 2048  # bytes of a file in one sector
@@ -148,16 +150,17 @@ def files(image):
     return found
 
 
+def sectors(size):
+    return (size + DATA - 1) // DATA
+
+
 def replace(image, where, path, new):
     """Write `new` over the file at `path`. Returns the number of sectors that changed."""
     if path not in where:
         raise ValueError(f"{path} is not on the disc.")
     first, size = where[path]
     if len(new) != size:
-        raise ValueError(
-            f"{path} is {len(new):,} bytes and its place on the disc is {size:,}. "
-            "The size has to stay the same."
-        )
+        raise ValueError(f"{path} is {len(new):,} bytes and its place on the disc is {size:,}.")
     changed = 0
     for i in range((size + DATA - 1) // DATA):
         part = new[i * DATA : (i + 1) * DATA]
@@ -169,25 +172,97 @@ def replace(image, where, path, new):
     return changed
 
 
+def blank(number, last=False):
+    """An empty data sector for this place on the disc. `last` marks the end of a file."""
+    time = number + 150
+    parts = (time // 4500, time // 75 % 60, time % 75)
+    head = b"\0" + b"\xff" * 10 + b"\0" + bytes(v // 10 * 16 + v % 10 for v in parts) + b"\2"
+    return head + bytes([0, 0, 0x89 if last else 8, 0]) * 2 + bytes(RAW - 24)
+
+
+def records(image):
+    """{path: (sector, offset in it)} of the directory records of files."""
+    found = {}
+
+    def folder(first, size, prefix):
+        data, at = payload(image, first, size), 0
+        while at < len(data):
+            length = data[at]
+            if not length:
+                at = (at // DATA + 1) * DATA
+                continue
+            start, count = struct.unpack_from("<I4xI", data, at + 2)
+            name = data[at + 33 : at + 33 + data[at + 32]]
+            if name not in (b"\0", b"\1"):
+                path = prefix + name.decode("ascii").split(";")[0]
+                if data[at + 25] & 2:
+                    folder(start, count, path + "/")
+                else:
+                    found[path] = first + at // DATA, at % DATA
+            at += length
+
+    folder(*struct.unpack_from("<I4xI", payload(image, 16, DATA), 156 + 2), "")
+    return found
+
+
+def patch(image, sector, offset, new):
+    old = read(image, sector)
+    at = 24 + offset
+    image.seek(sector * RAW)
+    image.write(seal(old[:at] + new + old[at + len(new) :]))
+
+
+def move_grown(image, where, built, table):
+    """Give files that no longer fit their place a new one at the end of the track.
+
+    `table` is the offset of Cd_file_tbl in the main program: start sector, size and first word
+    of each file. Changes `where` and the main program in `built`."""
+    grown = [p for p in sorted(built) if p != MAIN and len(built[p]) != where[p][1]]
+    if not grown:
+        return []
+    if table is None:
+        raise ValueError("The place of the file table is not known: " + ", ".join(grown))
+    image.seek(0, os.SEEK_END)
+    before = image.tell() // RAW
+    end = max(first + sectors(size) for first, size in where.values())
+    gap = read(image, end, before - end)  # the empty sectors that close the track
+    program, places = bytearray(built[MAIN]), records(image)
+    for path in grown:
+        first, size = where[path]
+        new = built[path]
+        rows = [at for at in range(table, table + 12 * len(where), 12) if struct.unpack_from("<I", program, at)[0] == first]
+        if len(rows) != 1:
+            raise ValueError(f"{path} is not in the game's table of files once.")
+        start = first if sectors(len(new)) <= sectors(size) else end
+        if start == end:
+            count = sectors(len(new))
+            image.seek(end * RAW)
+            image.write(b"".join(seal(blank(end + i, i == count - 1)) for i in range(count)))
+            end += count
+        struct.pack_into("<II", program, rows[0], start, len(new))
+        sector, offset = places[path]
+        both = struct.pack("<I", start) + struct.pack(">I", start) + struct.pack("<I", len(new)) + struct.pack(">I", len(new))
+        patch(image, sector, offset + 2, both)
+        where[path] = start, len(new)
+    built[MAIN] = bytes(program)
+    # Close the track again, with the right place in each sector's header.
+    image.seek(end * RAW)
+    for i in range(len(gap) // RAW):
+        old = gap[i * RAW : (i + 1) * RAW]
+        image.write(old[:12] + blank(end + i)[12:16] + old[16:])
+    more = image.tell() // RAW - before
+    total = struct.unpack_from("<I", payload(image, 16, DATA), 80)[0] + more
+    patch(image, 16, 80, struct.pack("<I", total) + struct.pack(">I", total))
+    return grown
+
+
 # ---- the build -----------------------------------------------------------------------------
 
 
-def check_fit(build, config, src):
-    """Refuse a stage or weapon program that outgrew its place inside its archive.
-
-    tools/buildoverlay.py lays each program over the original archive, so a longer one would
-    silently cover what follows it, and the game would not load the end. A shorter one is safe:
-    the tail of the original stays behind it, unused. Only programs with C are looked at: data never changes size, and
-    the sizes listed for some of it are not what it really takes."""
-    bad = []
-    for listing in sorted(config.glob("splat.us.*/build.json")):
-        archive = listing.parent.name[len("splat.us.") :]
-        for name, _, _, size, _ in json.loads(listing.read_text())["overlays"]:
-            built = build / f"{archive}.{name}.elf.bin"
-            if any((src / archive / name).glob("*.c")) and built.stat().st_size > size + DATA:
-                bad.append(f"{archive} {name}: {built.stat().st_size - size - DATA:+,} bytes")
-    if bad:
-        raise ValueError("These programs no longer fit their place:\n  " + "\n  ".join(bad))
+def file_table(elf):
+    """Where Cd_file_tbl is in the main program's file."""
+    place = addresses.symbols(elf)["Cd_file_tbl"]
+    return place - addresses.FILE_TO_MEMORY
 
 
 def working_tree(git, root):
@@ -266,14 +341,18 @@ def sha1(path):
         return hashlib.file_digest(f, "sha1").hexdigest()
 
 
-def write(track, music, built, folder):
-    """Make the image in `folder` from `built` ({path on the disc: bytes}). Returns {path: sectors}."""
+def write(track, music, built, folder, table=None):
+    """Make the image in `folder` from `built` ({path on the disc: bytes}). Returns {path: sectors}.
+
+    table: see move_grown."""
+    built = dict(built)
     folder.mkdir(parents=True, exist_ok=True)
     part = folder / "mml.bin.part"
     try:
         shutil.copyfile(track, part)
         with part.open("r+b") as image:
             where = files(image)
+            move_grown(image, where, built, table)
             changed = {p: n for p, new in built.items() if (n := replace(image, where, p, new))}
             # Read everything back from the image itself.
             for path, new in built.items():
@@ -306,11 +385,10 @@ def main(args, git, build_env):
         tmp = Path(tmp)
         build_env.snapshot(tmp, working_tree(git, build_env.ROOT))
         build_env.run_worker(tmp, folder / "build.log", args.jobs, "--disc")
-        check_fit(tmp / "build", tmp / "config/overlay", tmp / "src")
         built = {MAIN: (tmp / "build/rock_neo.exe").read_bytes()}
         for original in sorted((build_env.DISC / "CDDATA/DAT").glob("*.BIN")):
             built[ARCHIVES + original.name] = (tmp / "build" / original.name).read_bytes()
-        changed = write(track, music, built, folder)
+        changed = write(track, music, built, folder, file_table(tmp / "build/rock_neo.elf.unstripped"))
     same = sha1(folder / "mml.bin") == TRACK_SHA1
     if same != (not changed):
         raise ValueError("The list of changes and the finished image disagree. Do not use this image.")

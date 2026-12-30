@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import disc
+import shift
 import focus
 import lab
 import twins
@@ -404,6 +405,7 @@ def main():
     ladder.register(sub)
     lab.register(sub)
     disc.register(sub)
+    shift.register(sub)
     twins.register(sub)
     report.register(sub)
     polish.register(sub)
@@ -420,6 +422,8 @@ def main():
         return names.run(args, git)
     if args.cmd == "disc":
         return disc.main(args, git, sys.modules[__name__])
+    if args.cmd == "shift":
+        return shift.main(args, git, sys.modules[__name__])
     if args.cmd == "lab":
         return lab.main(args)
     if args.cmd == "twins":

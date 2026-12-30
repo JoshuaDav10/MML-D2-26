@@ -33,6 +33,8 @@ ENTRIES = "build/entries.ld"
 FILE_TO_MEMORY = 0x8000F800
 MAIN_START = 0x80010000
 MAIN_END = 0x800D8800  # weapon programs are loaded here
+# Where each kind of program is loaded, and the first address after it that is in use
+LIMITS = {0x800D8800: 0x800D9B00, 0x80100000: 0x80139F00, 0x801D8000: 0x801E4000}
 ENTRY = re.compile(r"^\s*/\* (?:[0-9A-F]+ )?([0-9A-F]{8})(?: [0-9A-F]{8})? \*/\s+(\S.*?)\s*$")
 VALUE = re.compile(r"\.(byte|short|word)\s+(\S+)")
 PIN = re.compile(r"^\s*([\w.$]+)\s*=\s*(0x[0-9A-Fa-f]+)\s*;", re.M)
@@ -239,6 +241,8 @@ def stage_script(text, folder):
         f"        {section}_DATA_END = .;\n",
         own_data(sources, ".data .sdata .sbss .scommon .bss COMMON") + f"        {section}_DATA_END = .;\n",
     )
+    limit = LIMITS[int(re.search(rf"(?m)^ *\.{section} (0x8\w+) :", text)[1], 16)]
+    text += f'ASSERT({section}_VRAM + SIZEOF(.{section}) <= 0x{limit:X}, "This program is too long: see docs/SHIFTING.md");\n'
     text += f"chunk_bytes = SIZEOF(.{section});\nchunk_sectors = 1 + (chunk_bytes + 0x7FF) / 0x800;\n"
     header = folder / f"{section}_header.s"
     lines = header.read_text().splitlines()
@@ -269,9 +273,11 @@ def names(base, root=Path(".")):
     extra, given, dead = read_names(root / NAMES)
     if base == MAIN:
         pins = [root / f"config/undefined_{k}_auto.us.rock_neo.txt" for k in ("syms", "funcs")]
-        entries = root / ENTRIES
+        places = dict(PIN.findall((root / FIRST_ENTRIES).read_text()))
+        if (root / ENTRIES).exists():
+            places |= {n: a for n, a in PIN.findall((root / ENTRIES).read_text()) if n in places}
         lines = extra + [f"{n} = {p}.{f};" for n, (p, f, _) in given.items()]
-        lines.append((entries if entries.exists() else root / FIRST_ENTRIES).read_text().rstrip())
+        lines += [f"{n} = {a};" for n, a in places.items()]
         done = {line.split("=")[0].strip() for line in lines}
         start, end = MAIN_START, MAIN_END
     else:
@@ -294,7 +300,9 @@ def names(base, root=Path(".")):
             done.add(name)
             lines.append(f"{name} = {address};")
             place = int(address, 16)
-            if (start <= place < end or MAIN_START <= place < MAIN_END) and name not in dead:
+            movable = start <= place < end or MAIN_START <= place < MAIN_END
+            movable |= base == MAIN and any(a <= place < b for a, b in LIMITS.items())
+            if movable and name not in dead:
                 stuck.append(f"{name} = {address}")
     if stuck:
         raise Fixed(
@@ -315,6 +323,24 @@ def undefined_in(objects, root):
 def original_size(root, archive, chunk):
     listing = json.loads((root / f"config/overlay/splat.us.{archive}/build.json").read_text())["overlays"]
     return next(row[3] for row in listing if row[0] == chunk)
+
+
+SECTOR = 0x800
+
+
+def fill_archive(archive, built):
+    """Put the built pieces ({offset: bytes}) into a copy of the original archive.
+
+    An archive is a chain of pieces. The first sector of each is its header, which says how many
+    sectors it takes, so a program that grew or shrank moves what follows it."""
+    for offset in sorted(built, reverse=True):
+        new = built[offset]
+        kind, _, count, _ = struct.unpack_from("<iIII", archive, offset)
+        now = struct.unpack_from("<I", new, 8)[0]
+        if kind == 0 and now != count:
+            archive[offset : offset + count * SECTOR] = new.ljust(now * SECTOR, b"\0")
+        else:
+            archive[offset : offset + len(new)] = new
 
 
 # ---- after the stage programs ---------------------------------------------------------------

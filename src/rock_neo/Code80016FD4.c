@@ -33,9 +33,7 @@ void Big_actor_run_all(void)
 }
 
 /* Once a frame: runs every live player shot (16 slots) through the main
- * program's handler for its kind. The kind is used as it is, and the handlers
- * are the entries from 0x80 on (0x80089A20): what lies at Pl_shot_kind_tbl itself
- * belongs to another table. */
+ * program's handler for its kind. These kinds count from 0x80. */
 void Pl_shot_run_all(void)
 {
     extern u8 *Shot_run_ptr;
@@ -44,7 +42,7 @@ void Pl_shot_run_all(void)
 
     for (Shot_run_ptr = Pl_shot_pool; Shot_run_ptr < Pl_shot_pool + 0x10C0; Shot_run_ptr += 0x10C) {
         if (*(s8 *)Shot_run_ptr & Shot_run_ptr[6] & 1) {
-            Pl_shot_kind_tbl[Shot_run_ptr[2]]();
+            Pl_shot_kind_tbl[Shot_run_ptr[2] - 0x80]();
         }
     }
 }
@@ -62,7 +60,7 @@ void Shot_run_all(void)
             if (Shot_run_ptr[2] < 0x80) {
                 (*(void (***)())0x1F800060)[Shot_run_ptr[2]](Shot_run_ptr);
             } else {
-                Pl_shot_kind_tbl[Shot_run_ptr[2]]();
+                Pl_shot_kind_tbl[Shot_run_ptr[2] - 0x80]();
             }
         }
     }
@@ -85,8 +83,7 @@ void Effect_run_stage_all(void)
 }
 
 /* Once a frame: runs the live effects of kind 0x80 and up through the main
- * program's table, whose first real entry is number 0x80 (0x80089A58). The
- * other half of Effect_run_stage_all. */
+ * program's table, which starts at kind 0x80. The other half of Effect_run_stage_all. */
 void Effect_run_main_all(void)
 {
     extern u8 *Effect_run_ptr;
@@ -95,7 +92,7 @@ void Effect_run_main_all(void)
     for (Effect_run_ptr = Effect_pool; Effect_run_ptr < Effect_pool + 0x1200; Effect_run_ptr += 0x48) {
         if (*(s8 *)Effect_run_ptr & Effect_run_ptr[6] & 1) {
             if (Effect_run_ptr[2] >= 0x80) {
-                Effect_main_kind_tbl[Effect_run_ptr[2]]();
+                Effect_main_kind_tbl[Effect_run_ptr[2] - 0x80]();
             }
         }
     }

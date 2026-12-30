@@ -87,10 +87,10 @@ DuckStation. It needs your own Track 1 beside `disks/us` (or `--track FILE`);
 Track 2, a silent sound track, is added when it is there. It takes about two minutes.
 
 - With no change to the C, the image is your original disc, byte for byte.
-- Each built file goes over the original at the same place on a copy of your
-  disc. The game holds a fixed table of where every file starts, so nothing
-  may move. **For now a change must not make a program larger**: the command
-  refuses it. Room to grow needs a build that rewrites that table.
+- Programs may grow or shrink. A file that no longer fits its place on the disc
+  moves to the end of the data track, and the disc's directory and the game's own
+  table of files follow. How much room each program has, and how to test that
+  everything still follows: [docs/SHIFTING.md](docs/SHIFTING.md).
 - Data that is not C (text, pictures, models, sound) stays the original's.
 - The image holds the game. Share a patch, never the image.
 

@@ -29,6 +29,27 @@ def archive(config):
     run([sys.executable, "tools/buildoverlay.py", config.name])
 
 
+def programs(jobs, exact):
+    """Compile and link everything that changed."""
+    run(["make", "-j" + str(jobs), "CPP=cpp", "build_rock_neo_only"])
+    if exact:
+        run(["make", "CPP=cpp", "check_rock_neo_only"])
+    run([sys.executable, "tools/generate_rock_neo_syms.py"])
+    with ThreadPoolExecutor(jobs) as pool:
+        list(pool.map(archive, sorted(Path("config/overlay").glob("splat.us.*"))))
+    # The main program's tables call functions of the stage programs, which are linked now.
+    run([sys.executable, "tools/verify/addresses.py", "entries"])
+
+
+def again(jobs):
+    """Build once more in a finished tree, after changes to it. For ./mml shift."""
+    if not Path(".audit-scratch").exists():
+        raise SystemExit("Only for a scratch tree")
+    for old in ("build/rock_neo.elf", "build/rock_neo.exe"):
+        Path(old).unlink(missing_ok=True)
+    programs(jobs, False)
+
+
 def main(jobs, disc=False):
     """disc: build only, for ./mml disc. Changed C is allowed, so nothing is compared or counted."""
     if (
@@ -49,14 +70,7 @@ def main(jobs, disc=False):
     print("[3/5] Blocking assembly fallbacks for functions claimed as C", flush=True)
     run([sys.executable, "tools/verify/guard.py"])
     print("[4/5] Rebuilding the main executable and 205 archives", flush=True)
-    run(["make", "-j" + str(jobs), "CPP=cpp", "build_rock_neo_only"])
-    if not disc:
-        run(["make", "CPP=cpp", "check_rock_neo_only"])
-    run([sys.executable, "tools/generate_rock_neo_syms.py"])
-    with ThreadPoolExecutor(jobs) as pool:
-        list(pool.map(archive, sorted(Path("config/overlay").glob("splat.us.*"))))
-    # The main program's tables call functions of the stage programs, which are linked now.
-    run([sys.executable, "tools/verify/addresses.py", "entries"])
+    programs(jobs, not disc)
     if disc:
         return
     run(["make", "CPP=cpp", "check_rock_neo_only"])
@@ -69,4 +83,7 @@ def main(jobs, disc=False):
 
 
 if __name__ == "__main__":
-    main(int(sys.argv[1]), "--disc" in sys.argv[2:])
+    if "--again" in sys.argv[2:]:
+        again(int(sys.argv[1]))
+    else:
+        main(int(sys.argv[1]), "--disc" in sys.argv[2:])

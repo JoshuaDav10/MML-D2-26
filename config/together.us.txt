@@ -1,0 +1,7 @@
+# Neighbours that have to stay together, and that ./mml shift cannot recognise by itself.
+# It finds most of them in the code: see tools/verify/reach.py.
+#
+#   PROGRAM FIRST LAST    nothing may be put between these two names
+
+# The three scripts of a row: nothing, an item, money. The rows are numbered 0, 3 and 6.
+rock_neo Moji_script_tbl Text_found_money_script_tbl

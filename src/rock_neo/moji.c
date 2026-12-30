@@ -250,7 +250,7 @@ void Moji_run(void) {
                         task->flags |= 0x40000000;
                         continue;
                     }
-                } else if (Moji_cmd_tbl[op](task)) {
+                } else if (Moji_cmd_tbl[op - 0x84](task)) {
                     continue;
                 }
                 if ((u8)task->frames_per_char != 0 || (task->flags & 0x10000000)) {
@@ -289,7 +289,7 @@ void Moji_run(void) {
                     }
                     task->draw_ptr++;
                 } else {
-                    Moji_cmd_draw_tbl[op](task);
+                    Moji_cmd_draw_tbl[op - 0x84](task);
                 }
             }
             rect.x = task->left;
