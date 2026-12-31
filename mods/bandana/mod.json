@@ -1,0 +1,17 @@
+{
+  "about": "A red bandana with two long tails that swing and flutter. An item on the Special Items page puts it on and off.",
+  "source": "bandana.c",
+  "address": "0x800CA700",
+  "room": 16384,
+  "calls": [
+    ["0x800276F0", "Pl_model_draw", "Mod_band_draw"],
+    ["0x80028E58", "Actor_model_draw", "Mod_band_actor_draw"],
+    ["0x80028F10", "Actor_model_draw", "Mod_band_actor_draw"],
+    ["0x80028E84", "Actor_model_draw_unclipped", "Mod_band_actor_draw_unclipped"],
+    ["0x80028F3C", "Actor_model_draw_unclipped", "Mod_band_actor_draw_unclipped"],
+    ["0x8005EC3C", "Sub_screen_back_ground_set", "Mod_band_back_ground"],
+    ["0x8005F2AC", "MojiTaskExec", "Mod_band_page_text"],
+    ["0x8005F2BC", "Game_logo_open", "Mod_band_icons_open"],
+    ["0x8005F304", "Sub_screen_cancel_check", "Mod_band_cancel_check"]
+  ]
+}

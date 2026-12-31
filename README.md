@@ -98,6 +98,8 @@ Track 2, a silent sound track, is added when it is there. It takes about two min
 - Data that is not C (text, pictures, models, sound) stays the original's.
 - The image holds the game. Share a patch, never the image.
 
+[Mods](mods/README.md) go on a copy of the original game. The first one is a red bandana for Mega Man.
+
 With a CD burner and `cdrdao` installed, `./mml disc --practice` rehearses a
 burn on a blank CD-R without writing it, and `./mml disc --burn` writes it.
 `--speed` and `--device` change the defaults (8, `/dev/sr0`). A burned disc
